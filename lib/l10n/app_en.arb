@@ -111,6 +111,7 @@
   "authErrorWrongPassword": "Wrong email or password",
   "authErrorTooManyRequests": "Too many attempts. Please try again later",
   "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
   "orDivider": "or",
   "authGoogleSignInFailed": "Google sign-in failed. Please try again.",
   "adPrivacySettings": "Ad privacy settings",

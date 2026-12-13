@@ -142,7 +142,9 @@ class _AccountDeletionScreenState extends ConsumerState<AccountDeletionScreen> {
   Future<void> _handleDelete() async {
     setState(() => _isLoading = true);
 
-    var result = await ref.read(authProvider.notifier).deleteAccount();
+    var result = await ref
+        .read(authProvider.notifier)
+        .deleteAccount(reauthWithApple: AuthService.signedInWithApple);
 
     if (!result.isSuccess && result.errorMessage == 'requires-recent-login') {
       if (!mounted) return;

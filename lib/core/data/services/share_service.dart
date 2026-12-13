@@ -52,7 +52,8 @@ class ShareService {
     }
   }
 
-  static const storeDisplayName = 'Study Cafe on Google Play';
+  static final storeDisplayName =
+      Platform.isIOS ? 'Study Cafe on the App Store' : 'Study Cafe on Google Play';
 
   /// Store link for shares. Play's `referrer` parameter carries the invite code
   /// and UTM tags (source/medium/campaign), so installs from each kind of share
@@ -73,7 +74,7 @@ class ShareService {
 
   static String getAppStoreLink() {
     if (Platform.isIOS) {
-      return 'https://apps.apple.com/app/cynora-focus/id0000000000';
+      return 'https://apps.apple.com/app/id6846832187';
     }
     return 'https://play.google.com/store/apps/details?id=com.cynora.studycafe.pomodoro';
   }

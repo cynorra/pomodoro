@@ -111,6 +111,7 @@
   "authErrorWrongPassword": "Email veya şifre hatalı",
   "authErrorTooManyRequests": "Çok fazla deneme. Lütfen sonra tekrar deneyin",
   "continueWithGoogle": "Google ile devam et",
+  "continueWithApple": "Apple ile devam et",
   "orDivider": "veya",
   "authGoogleSignInFailed": "Google ile giriş başarısız. Lütfen tekrar dene.",
   "adPrivacySettings": "Reklam gizlilik ayarları",

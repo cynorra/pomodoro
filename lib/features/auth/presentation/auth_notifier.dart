@@ -51,6 +51,17 @@ class AuthNotifier extends Notifier<AuthState> {
     return result;
   }
 
+  Future<AuthResult> signInWithApple() async {
+    state = AuthState.loading();
+    final result = await AuthService.signInWithApple();
+    if (!result.isSuccess) {
+      state = result.errorMessage == AuthResult.cancelled
+          ? AuthState.unauthenticated()
+          : AuthState.error(result.errorMessage ?? 'sign-in-failed');
+    }
+    return result;
+  }
+
   Future<AuthResult> signUp({
     required String email,
     required String password,
@@ -77,12 +88,14 @@ class AuthNotifier extends Notifier<AuthState> {
     String? email,
     String? password,
     bool reauthWithGoogle = false,
+    bool reauthWithApple = false,
   }) async {
     state = AuthState.loading();
     final result = await AuthService.deleteAccount(
       email: email,
       password: password,
       reauthWithGoogle: reauthWithGoogle,
+      reauthWithApple: reauthWithApple,
     );
     if (result.isSuccess) {
       await LocalDataService.wipe();

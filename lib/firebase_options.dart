@@ -35,11 +35,12 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyPlaceholderIosApiKey1234567890',
-    appId: '1:1234567890:ios:abcdef1234567890',
-    messagingSenderId: '1234567890',
-    projectId: 'cynora-focus',
-    storageBucket: 'cynora-focus.appspot.com',
+    apiKey: 'AIzaSyCPe4Yq2nCyolWhkdFiXLVN3gmHEZVcl1Y',
+    appId: '1:1089152291243:ios:297dee6f4a57732892c2ee',
+    messagingSenderId: '1089152291243',
+    projectId: 'pomodoro-app-d3068',
+    storageBucket: 'pomodoro-app-d3068.firebasestorage.app',
+    iosClientId: '1089152291243-2tfc5si2hummatgd6rqktnrfmlpfv73i.apps.googleusercontent.com',
     iosBundleId: 'com.cynora.studycafe.pomodoro',
   );
 }

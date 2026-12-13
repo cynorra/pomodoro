@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -25,10 +26,18 @@ class AdService {
   static bool _isInitialized = false;
 
   // Sadece resmi canlı AdMob ID'leri (Test / DEV ID'leri kesinlikle kullanılmaz)
-  static const String bannerAdUnitId = 'ca-app-pub-4674211063760769/7365067197';
-  static const String interstitialAdUnitId = 'ca-app-pub-4674211063760769/1556627735';
-  static const String nativeAdUnitId = 'ca-app-pub-4674211063760769/9799658844';
-  static const String rewardedAdUnitId = 'ca-app-pub-4674211063760769/8433027271';
+  static final String bannerAdUnitId = Platform.isIOS
+      ? 'ca-app-pub-4674211063760769/5658250153'
+      : 'ca-app-pub-4674211063760769/7365067197';
+  static final String interstitialAdUnitId = Platform.isIOS
+      ? 'ca-app-pub-4674211063760769/4076081886'
+      : 'ca-app-pub-4674211063760769/1556627735';
+  static final String nativeAdUnitId = Platform.isIOS
+      ? 'ca-app-pub-4674211063760769/7412691661'
+      : 'ca-app-pub-4674211063760769/9799658844';
+  static final String rewardedAdUnitId = Platform.isIOS
+      ? 'ca-app-pub-4674211063760769/1719005141'
+      : 'ca-app-pub-4674211063760769/8433027271';
 
   // Release builds ship with placeholder ad unit IDs until real ones are set;
   // loading ads with them would only produce failed requests.

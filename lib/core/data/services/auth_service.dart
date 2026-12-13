@@ -123,6 +123,45 @@ class AuthService {
     }
   }
 
+  static bool get signedInWithApple =>
+      _auth.currentUser?.providerData.any((p) => p.providerId == 'apple.com') ??
+      false;
+
+  static AppleAuthProvider get _appleProvider => AppleAuthProvider()
+    ..addScope('email')
+    ..addScope('name');
+
+  static bool _isCancel(FirebaseAuthException e) =>
+      e.code == 'canceled' ||
+      e.code == 'web-context-canceled' ||
+      (e.message?.contains('1001') ?? false);
+
+  static Future<AuthResult> signInWithApple() async {
+    try {
+      final result = await _auth.signInWithProvider(_appleProvider);
+      final user = result.user;
+      if (user != null && (result.additionalUserInfo?.isNewUser ?? false)) {
+        await _firestore.collection('users').doc(user.uid).set({
+          'displayName': leaderboardName(user.displayName, maxLength: 30),
+          'createdAt': FieldValue.serverTimestamp(),
+          'totalPoints': 0,
+          'totalStudyMinutes': 0,
+          'currentStreak': 0,
+          'longestStreak': 0,
+          'lifetimePointsEarned': 0,
+        });
+      }
+      return AuthResult.success;
+    } on FirebaseAuthException catch (e) {
+      if (_isCancel(e)) return AuthResult.error(AuthResult.cancelled);
+      GlobalExceptionHandler.logError(e, e.stackTrace, 'Apple sign in failed');
+      return AuthResult.error(_mapAuthError(e.code));
+    } catch (e, stack) {
+      GlobalExceptionHandler.logError(e, stack, 'Apple sign in failed');
+      return AuthResult.error('generic');
+    }
+  }
+
   static Future<void> signOut() async {
     try {
       // Stop advertising a running focus session before the account goes away.
@@ -138,6 +177,7 @@ class AuthService {
     String? email,
     String? password,
     bool reauthWithGoogle = false,
+    bool reauthWithApple = false,
   }) async {
     try {
       final user = _auth.currentUser;
@@ -145,7 +185,18 @@ class AuthService {
         return AuthResult.error('user-not-found');
       }
 
-      if (reauthWithGoogle) {
+      if (reauthWithApple) {
+        final again = await user.reauthenticateWithProvider(_appleProvider);
+        // Apple asks apps to revoke the token when the account is deleted.
+        final code = again.additionalUserInfo?.authorizationCode;
+        if (code != null) {
+          try {
+            await _auth.revokeTokenWithAuthorizationCode(code);
+          } catch (e, stack) {
+            GlobalExceptionHandler.logError(e, stack, 'Token revoke failed');
+          }
+        }
+      } else if (reauthWithGoogle) {
         await user.reauthenticateWithCredential(await _googleCredential());
       } else if (email != null && password != null) {
         final credential = EmailAuthProvider.credential(

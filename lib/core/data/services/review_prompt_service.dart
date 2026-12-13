@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -61,8 +62,8 @@ class ReviewPromptService {
         title: Text(isTr ? 'StudyCafe\'yi Beğeniyor musunuz?' : 'Enjoying StudyCafe?'),
         content: Text(
           isTr
-              ? 'StudyCafe\'yi geliştirmemize destek olmak için Google Play\'de değerlendirmenizi paylaşabilirsiniz.'
-              : 'Your review on Google Play helps us improve StudyCafe for everyone.',
+              ? 'StudyCafe\'yi geliştirmemize destek olmak için ${Platform.isIOS ? 'App Store' : 'Google Play'} üzerinden değerlendirmenizi paylaşabilirsiniz.'
+              : 'Your review on ${Platform.isIOS ? 'the App Store' : 'Google Play'} helps us improve StudyCafe for everyone.',
         ),
         actions: [
           TextButton(
@@ -100,6 +101,14 @@ class ReviewPromptService {
     state['has_rated'] = true;
     state['last_prompt_at'] = DateTime.now().millisecondsSinceEpoch;
     await _save(state);
+
+    if (Platform.isIOS) {
+      try {
+        await launchUrl(Uri.parse('https://apps.apple.com/app/id6846832187?action=write-review'),
+            mode: LaunchMode.externalApplication);
+      } catch (_) {}
+      return;
+    }
 
     final marketUri = Uri.parse('market://details?id=$_packageId');
     final webUri = Uri.parse('https://play.google.com/store/apps/details?id=$_packageId');

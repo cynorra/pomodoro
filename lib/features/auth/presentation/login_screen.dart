@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/url_opener.dart';
@@ -193,6 +194,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
+                if (Platform.isIOS) ...[
+                  FilledButton.icon(
+                    onPressed: authState.status == AuthStatus.loading
+                        ? null
+                        : () => ref
+                            .read(authProvider.notifier)
+                            .signInWithApple(),
+                    icon: const Icon(Icons.apple, size: 24),
+                    label: Text(l10n.continueWithApple),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: Colors.black,
+                      minimumSize: const Size.fromHeight(52),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 OutlinedButton.icon(
                   onPressed: authState.status == AuthStatus.loading
                       ? null

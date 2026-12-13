@@ -200,6 +200,7 @@ class NotificationService {
     required DateTime endsAt,
     required String channelName,
   }) async {
+    if (!Platform.isAndroid) return;
     try {
       await initialize();
       if (!await _isPermitted()) return;
