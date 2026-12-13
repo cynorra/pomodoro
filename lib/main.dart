@@ -25,6 +25,7 @@ import 'core/ui/widgets/animated_splash.dart';
 import 'features/home/presentation/main_shell.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
 import 'l10n/generated/app_localizations.dart';
+import 'screenshot_mode.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,7 @@ void main() async {
     GlobalExceptionHandler.initialize();
     await DatabaseService.initialize();
 
+    if (screenshotMode) await seedScreenshotData();
     final snapshot = await DatabaseService.readUserSnapshot();
 
     unawaited(
@@ -48,14 +50,18 @@ void main() async {
         onTimeout: () {},
       ),
     );
-    unawaited(NotificationService.initialize()
-        .then((_) => ReminderService.refresh()));
+    if (!screenshotMode) {
+      unawaited(NotificationService.initialize()
+          .then((_) => ReminderService.refresh()));
+    }
     unawaited(AchievementService.seedDefaultAchievements());
     unawaited(AnalyticsService.logAppOpen());
 
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => unawaited(AdService.initialize()),
-    );
+    if (!screenshotMode) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => unawaited(AdService.initialize()),
+      );
+    }
 
     runApp(
       ProviderScope(
@@ -86,7 +92,7 @@ class StudyCafeApp extends ConsumerStatefulWidget {
 }
 
 class _StudyCafeAppState extends ConsumerState<StudyCafeApp> {
-  bool _showSplash = true;
+  bool _showSplash = !screenshotMode;
   bool _showOnboarding = false;
   bool _needsConsent = false;
   final _storage = const FlutterSecureStorage();
@@ -94,8 +100,10 @@ class _StudyCafeAppState extends ConsumerState<StudyCafeApp> {
   @override
   void initState() {
     super.initState();
-    _checkOnboarding();
-    _checkConsent();
+    if (!screenshotMode) {
+      _checkOnboarding();
+      _checkConsent();
+    }
   }
 
   Future<void> _checkConsent() async {

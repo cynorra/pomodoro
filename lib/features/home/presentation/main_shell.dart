@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/data/services/review_prompt_service.dart';
 import '../../../core/ui/widgets/bottom_nav_bar.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import '../../../screenshot_mode.dart';
+import '../../achievements/presentation/achievements_screen.dart';
+import '../../pomodoro/presentation/pomodoro_notifier.dart';
 import '../../monetization/presentation/banner_ad_widget.dart';
 import '../../social/domain/gift_rules.dart';
 import '../../social/presentation/gift_texts.dart';
@@ -29,10 +32,33 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   void initState() {
     super.initState();
+    if (screenshotMode) {
+      _runScreenshotTour();
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _useInstallCode();
       ReviewPromptService.maybePrompt(context);
     });
+  }
+
+  /// One screen every 30 seconds; the capture script follows the same clock.
+  Future<void> _runScreenshotTour() async {
+    const step = Duration(seconds: 30);
+    await Future<void>.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    ref.read(pomodoroProvider.notifier).toggleTimer();
+    await Future<void>.delayed(step - const Duration(seconds: 2));
+    for (var index = 1; index < _screens.length; index++) {
+      if (!mounted) return;
+      setState(() => _currentIndex = index);
+      await Future<void>.delayed(step);
+    }
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const AchievementsScreen()),
+    );
   }
 
   /// A friend's code that came with the install link is used automatically.
@@ -121,7 +147,7 @@ class _MainShellState extends ConsumerState<MainShell> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const BannerAdWidget(),
+          if (!screenshotMode) const BannerAdWidget(),
           ZyraBottomNavBar(
             currentIndex: _currentIndex,
             onTap: (index) {

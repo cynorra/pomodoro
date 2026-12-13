@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
@@ -117,11 +118,14 @@ class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
                     selected: _activeTab == 1,
                     onTap: () => setState(() => _activeTab = 1),
                   ),
-                  _CafeSegmentTab(
-                    label: 'Fısıltı',
-                    selected: _activeTab == 2,
-                    onTap: () => setState(() => _activeTab = 2),
-                  ),
+                  // The whisper feed is a local mock-up; App Review would read
+                  // it as an unmoderated chat, so iOS leaves it out.
+                  if (!Platform.isIOS)
+                    _CafeSegmentTab(
+                      label: 'Fısıltı',
+                      selected: _activeTab == 2,
+                      onTap: () => setState(() => _activeTab = 2),
+                    ),
                   _CafeSegmentTab(
                     label: 'Oyun',
                     selected: _activeTab == 3,

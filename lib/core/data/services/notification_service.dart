@@ -1,5 +1,6 @@
 import 'dart:ui' show Color, PlatformDispatcher;
 import 'dart:io' show Platform;
+import '../../../screenshot_mode.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -389,6 +390,7 @@ class NotificationService {
   }
 
   static Future<bool> requestPermissionIfNeeded() async {
+    if (screenshotMode) return false;
     try {
       await initialize();
       if (await _isPermitted()) return true;

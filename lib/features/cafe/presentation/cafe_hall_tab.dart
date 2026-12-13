@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import '../../../core/ui/zyra_theme.dart';
 import '../../../core/ui/widgets/glass_card.dart';
@@ -201,14 +202,16 @@ class _CafeHallTabState extends State<CafeHallTab> {
                       onTap: () => showSendTreatSheet(context),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: _QuickActionBtn(
-                      icon: Icons.chat_bubble_outline_rounded,
-                      label: 'Sessiz Fısıltı',
-                      onTap: widget.onOpenWhisper,
+                  if (!Platform.isIOS) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _QuickActionBtn(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        label: 'Sessiz Fısıltı',
+                        onTap: widget.onOpenWhisper,
+                      ),
                     ),
-                  ),
+                  ],
                   const SizedBox(width: 8),
                   Expanded(
                     child: _QuickActionBtn(

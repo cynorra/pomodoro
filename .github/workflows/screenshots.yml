@@ -1,0 +1,56 @@
+name: iOS store screenshots
+
+# Push to store-shots: builds a simulator app in screenshot mode and captures 6.9" images.
+on:
+  push:
+    branches: [store-shots]
+
+jobs:
+  shots:
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ['tr:tr_TR', 'en:en_US']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.38.9'
+          channel: stable
+          cache: true
+      - name: Select Xcode 26
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n1)/Contents/Developer"
+      - name: Build for the simulator
+        run: |
+          flutter pub get
+          flutter build ios --simulator --debug --dart-define=SCREENSHOTS=true
+      - name: Capture
+        env:
+          BUNDLE_ID: com.cynora.studycafe.pomodoro
+        run: |
+          set -e
+          APP=build/ios/iphonesimulator/Runner.app
+          UDID=$(xcrun simctl create shots "iPhone 17 Pro Max")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4
+          names=(1-home 2-stats 3-cafe 4-profile 5-achievements)
+          lang='${{ matrix.lang }}'; code=${lang%:*}; mkdir -p shots/$code
+          xcrun simctl install "$UDID" "$APP"
+          # The first launch after install is slow and would shift the screen tour.
+          xcrun simctl launch "$UDID" $BUNDLE_ID -AppleLanguages "($code)" -AppleLocale ${lang#*:}
+          sleep 45
+          xcrun simctl terminate "$UDID" $BUNDLE_ID
+          xcrun simctl launch "$UDID" $BUNDLE_ID -AppleLanguages "($code)" -AppleLocale ${lang#*:}
+          # Absolute timetable: the screenshot command itself takes a while.
+          start=$(date +%s)
+          for i in 0 1 2 3 4; do
+            wait=$(( start + 20 + i * 30 - $(date +%s) )); [ $wait -gt 0 ] && sleep $wait
+            xcrun simctl io "$UDID" screenshot "shots/$code/${names[$i]}.png"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-screenshots-${{ strategy.job-index }}
+          path: shots
