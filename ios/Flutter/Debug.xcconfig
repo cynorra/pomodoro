@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// The ads plugin imports a private SDK header (rejected by Xcode 26 without this).
+CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES
