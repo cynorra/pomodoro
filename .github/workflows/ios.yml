@@ -42,7 +42,7 @@ jobs:
 
       - name: Prepare the Xcode project
         run: |
-          flutter build ios --config-only --release --build-number="$GITHUB_RUN_NUMBER"
+          flutter build ios --config-only --release --no-codesign --build-number="$GITHUB_RUN_NUMBER"
           (cd ios && pod install)
           ruby -e '
             require "xcodeproj"
