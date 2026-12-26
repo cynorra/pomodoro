@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// No description provided for @focusMasterDesc.
   ///
   /// In en, this message translates to:
-  /// **'Complete 10 sessions'**
+  /// **'Study for 10 hours'**
   String get focusMasterDesc;
 
   /// No description provided for @weekStreak.
@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointHunterDesc.
   ///
   /// In en, this message translates to:
-  /// **'Collect 500 points'**
+  /// **'Collect 1000 points'**
   String get pointHunterDesc;
 
   /// No description provided for @dailyMotivation.
@@ -2245,6 +2245,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes} min left'**
   String hallMinutesLeft(int minutes);
+
+  /// No description provided for @skipSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipSession;
+
+  /// No description provided for @tonightsOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight\'s Order'**
+  String get tonightsOrder;
+
+  /// No description provided for @ambientSoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambient sound'**
+  String get ambientSoundLabel;
+
+  /// No description provided for @brewChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Brew choice'**
+  String get brewChoice;
+
+  /// No description provided for @soundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get soundOff;
+
+  /// No description provided for @noBrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Order in the cafe'**
+  String get noBrew;
+
+  /// No description provided for @volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// No description provided for @cafeDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Corner'**
+  String get cafeDecor;
+
+  /// No description provided for @decorOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get decorOwned;
+
+  /// No description provided for @decorNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points yet'**
+  String get decorNotEnough;
+
+  /// No description provided for @sessionOfFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {n} of 4'**
+  String sessionOfFour(int n);
+
+  /// No description provided for @decorPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{cost} PTS'**
+  String decorPrice(int cost);
+
+  /// No description provided for @dailyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily average: {hours} h'**
+  String dailyAverage(String hours);
+
+  /// No description provided for @streakNextMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Next milestone: {current}/{target} days'**
+  String streakNextMilestone(int current, int target);
 }
 
 class _AppLocalizationsDelegate

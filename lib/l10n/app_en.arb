@@ -38,11 +38,11 @@
   "first100Points": "First 100 Points",
   "first100PointsDesc": "Collect 100 points",
   "focusMaster": "Focus Master",
-  "focusMasterDesc": "Complete 10 sessions",
+  "focusMasterDesc": "Study for 10 hours",
   "weekStreak": "1 Week Streak",
   "weekStreakDesc": "Study 7 days in a row",
   "pointHunter": "Point Hunter",
-  "pointHunterDesc": "Collect 500 points",
+  "pointHunterDesc": "Collect 1000 points",
   "dailyMotivation": "Daily Motivation",
   "motivationText": "Success is the sum of small efforts repeated day in and day out. Take one more step today! 🚀",
   "language": "Language",
@@ -769,5 +769,56 @@
   "hallTitle": "Studying now",
   "hallEmpty": "Nobody is showing their focus session right now. Turn on focus status to appear here.",
   "hallMinutesLeft": "{minutes} min left",
-  "@hallMinutesLeft": {"placeholders": {"minutes": {"type": "int"}}}
+  "@hallMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "skipSession": "Skip",
+  "tonightsOrder": "Tonight's Order",
+  "ambientSoundLabel": "Ambient sound",
+  "brewChoice": "Brew choice",
+  "soundOff": "Off",
+  "noBrew": "Order in the cafe",
+  "volume": "Volume",
+  "cafeDecor": "Your Corner",
+  "decorOwned": "Unlocked",
+  "decorNotEnough": "Not enough points yet",
+  "sessionOfFour": "Session {n} of 4",
+  "@sessionOfFour": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decorPrice": "{cost} PTS",
+  "@decorPrice": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyAverage": "Daily average: {hours} h",
+  "@dailyAverage": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "streakNextMilestone": "Next milestone: {current}/{target} days",
+  "@streakNextMilestone": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  }
 }

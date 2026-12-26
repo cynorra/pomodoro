@@ -7,6 +7,7 @@ import '../../../core/ui/zyra_theme.dart';
 import '../../../core/data/database/database_service.dart';
 import '../../../core/data/models/achievement.dart';
 import '../../../l10n/generated/app_localizations.dart';
+import 'progress_widgets.dart';
 
 final achievementsProvider = FutureProvider<List<Achievement>>((ref) async {
   return await DatabaseService.instance.achievements.where().findAll();
@@ -50,6 +51,12 @@ class AchievementsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: StreakMilestoneCard(),
+                ),
+              ),
               SliverPadding(
                 padding: const EdgeInsets.all(16.0),
                 sliver: SliverGrid(
@@ -57,7 +64,7 @@ class AchievementsScreen extends ConsumerWidget {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 0.85,
+                    childAspectRatio: 0.72,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
@@ -246,6 +253,10 @@ class _AchievementCard extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
+              if (!achievement.isUnlocked) ...[
+                const SizedBox(height: 8),
+                BadgeProgressBar(achievementId: achievement.achievementId),
+              ],
               if (achievement.isUnlocked && achievement.unlockedAt != null) ...[
                 const SizedBox(height: 8),
                 Text(

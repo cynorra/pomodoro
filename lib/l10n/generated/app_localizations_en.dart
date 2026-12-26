@@ -123,7 +123,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get focusMaster => 'Focus Master';
 
   @override
-  String get focusMasterDesc => 'Complete 10 sessions';
+  String get focusMasterDesc => 'Study for 10 hours';
 
   @override
   String get weekStreak => '1 Week Streak';
@@ -135,7 +135,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pointHunter => 'Point Hunter';
 
   @override
-  String get pointHunterDesc => 'Collect 500 points';
+  String get pointHunterDesc => 'Collect 1000 points';
 
   @override
   String get dailyMotivation => 'Daily Motivation';
@@ -1246,5 +1246,55 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String hallMinutesLeft(int minutes) {
     return '$minutes min left';
+  }
+
+  @override
+  String get skipSession => 'Skip';
+
+  @override
+  String get tonightsOrder => 'Tonight\'s Order';
+
+  @override
+  String get ambientSoundLabel => 'Ambient sound';
+
+  @override
+  String get brewChoice => 'Brew choice';
+
+  @override
+  String get soundOff => 'Off';
+
+  @override
+  String get noBrew => 'Order in the cafe';
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String get cafeDecor => 'Your Corner';
+
+  @override
+  String get decorOwned => 'Unlocked';
+
+  @override
+  String get decorNotEnough => 'Not enough points yet';
+
+  @override
+  String sessionOfFour(int n) {
+    return 'Session $n of 4';
+  }
+
+  @override
+  String decorPrice(int cost) {
+    return '$cost PTS';
+  }
+
+  @override
+  String dailyAverage(String hours) {
+    return 'Daily average: $hours h';
+  }
+
+  @override
+  String streakNextMilestone(int current, int target) {
+    return 'Next milestone: $current/$target days';
   }
 }

@@ -23,12 +23,16 @@ class PomodoroState {
   final SessionType sessionType;
   final SessionReward? lastReward;
 
+  /// Focus sessions finished today; drives "Session 2 of 4".
+  final int completedFocus;
+
   const PomodoroState({
     this.remainingSeconds = 25 * 60,
     this.isRunning = false,
     this.totalPoints = 0,
     this.sessionType = SessionType.focus,
     this.lastReward,
+    this.completedFocus = 0,
   });
 
   PomodoroState copyWith({
@@ -37,6 +41,7 @@ class PomodoroState {
     int? totalPoints,
     SessionType? sessionType,
     SessionReward? lastReward,
+    int? completedFocus,
   }) {
     return PomodoroState(
       remainingSeconds: remainingSeconds ?? this.remainingSeconds,
@@ -44,6 +49,7 @@ class PomodoroState {
       totalPoints: totalPoints ?? this.totalPoints,
       sessionType: sessionType ?? this.sessionType,
       lastReward: lastReward ?? this.lastReward,
+      completedFocus: completedFocus ?? this.completedFocus,
     );
   }
 }

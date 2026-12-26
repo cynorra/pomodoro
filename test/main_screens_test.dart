@@ -161,7 +161,8 @@ void main() {
 
   testWidgets('cafe lists the menu', (tester) async {
     await _pump(tester, const VirtualCafeScreen(),
-        locale: const Locale('en'), size: const Size(390, 844));
+        locale: const Locale('en'), size: const Size(390, 1800));
+    expect(find.text('Small Bookshelf'), findsOneWidget);
     expect(find.text('Espresso'), findsOneWidget);
     expect(find.text('Green Tea'), findsOneWidget);
     expect(find.text('Cheesecake'), findsOneWidget);

@@ -67,3 +67,20 @@ String leaderboardName(String? name, {int maxLength = 40}) {
   if (runes.length <= maxLength) return trimmed;
   return String.fromCharCodes(runes.take(maxLength)).trimRight();
 }
+
+/// The "n" of "Session n of 4". During the long break the finished set of four
+/// is still the one on screen.
+int sessionInCycle({
+  required SessionType type,
+  required int completedFocusSessions,
+}) {
+  if (type == SessionType.focus) return completedFocusSessions % 4 + 1;
+  if (completedFocusSessions <= 0) return 1;
+  return (completedFocusSessions - 1) % 4 + 1;
+}
+
+/// Where "Skip" goes. A skipped focus session is not counted, so it never earns
+/// the long break.
+SessionType skipTarget(SessionType current) => current == SessionType.focus
+    ? SessionType.shortBreak
+    : SessionType.focus;

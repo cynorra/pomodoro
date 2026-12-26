@@ -16,6 +16,7 @@ import '../../social/presentation/notifications_screen.dart';
 import '../../social/presentation/social_providers.dart';
 import '../../tasks/presentation/tasks_card.dart';
 import 'daily_goal_card.dart';
+import 'tonights_order_card.dart';
 import 'widgets/share_button.dart';
 import '../../monetization/presentation/native_ad_card.dart';
 
@@ -106,6 +107,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: const PomodoroWidget()
                         .animate()
                         .fadeIn(delay: 120.ms, duration: 480.ms),
+                  ),
+                ),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: TonightsOrderCard(),
                   ),
                 ),
                 const SliverToBoxAdapter(

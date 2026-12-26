@@ -12,6 +12,7 @@ import '../../cafe/domain/cafe_rules.dart';
 import '../../cafe/presentation/boost_notifier.dart';
 import '../../social/presentation/social_providers.dart';
 import '../../subjects/presentation/subject_chip.dart';
+import '../domain/pomodoro_rules.dart';
 import '../domain/pomodoro_state.dart';
 import 'pomodoro_notifier.dart';
 import 'reward_burst.dart';
@@ -129,7 +130,17 @@ class PomodoroWidget extends ConsumerWidget {
           ),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: 10),
+        Text(
+          l10n.sessionOfFour(
+            sessionInCycle(
+              type: state.sessionType,
+              completedFocusSessions: state.completedFocus,
+            ),
+          ),
+          style: ZyraTypography.bodySmall,
+        ),
+        const SizedBox(height: 10),
 
         // Primary Start/Pause + Ghost Reset buttons
         Row(
@@ -172,6 +183,15 @@ class PomodoroWidget extends ConsumerWidget {
                 ),
               ),
             ),
+            const SizedBox(width: 6),
+            IconButton(
+              tooltip: l10n.skipSession,
+              onPressed: notifier.skipSession,
+              icon: const Icon(
+                Icons.skip_next_rounded,
+                color: ZyraColors.textSecondary,
+              ),
+            ),
           ],
         ),
 
@@ -202,7 +222,11 @@ class PomodoroWidget extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        activeBoost.itemId.toUpperCase(),
+                        (catalogEntry(activeBoost.itemId) == null
+                            ? activeBoost.itemId
+                            : l10n.localeName == 'tr'
+                                ? catalogEntry(activeBoost.itemId)!.nameTr
+                                : catalogEntry(activeBoost.itemId)!.nameEn),
                         style: ZyraTypography.titleMedium.copyWith(fontSize: 13),
                       ),
                       Text(
