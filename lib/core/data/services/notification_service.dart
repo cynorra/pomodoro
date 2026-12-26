@@ -1,6 +1,7 @@
 import 'dart:ui' show Color, PlatformDispatcher;
 import 'dart:io' show Platform;
 import '../../../screenshot_mode.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -195,12 +196,24 @@ class NotificationService {
   /// Shows the running timer in the notification shade. The system counts the
   /// time down itself (chronometer), so it stays correct with the app closed,
   /// and the notification removes itself when the session ends.
+  static const _liveActivity = MethodChannel('study_cafe/live_activity');
+
   static Future<void> showTimerRunning({
     required String title,
     required String body,
     required DateTime endsAt,
     required String channelName,
   }) async {
+    // iOS has no ongoing notifications: a Live Activity counts down instead.
+    if (Platform.isIOS) {
+      try {
+        await _liveActivity.invokeMethod('start', {
+          'title': title,
+          'endsAt': endsAt.millisecondsSinceEpoch.toDouble(),
+        });
+      } catch (_) {}
+      return;
+    }
     if (!Platform.isAndroid) return;
     try {
       await initialize();
@@ -240,6 +253,7 @@ class NotificationService {
 
   static Future<void> cancelTimerRunning() async {
     try {
+      if (Platform.isIOS) await _liveActivity.invokeMethod('stop');
       await _plugin.cancel(id: _timerId);
     } catch (_) {}
   }

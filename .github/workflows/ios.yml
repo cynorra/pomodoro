@@ -55,6 +55,7 @@ jobs:
             target.build_configurations.each { |c| c.build_settings["CODE_SIGN_ENTITLEMENTS"] = "Runner/Runner.entitlements" }
             project.save
           '
+          APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//') ruby ios/add_live_activity.rb
 
       - name: Import signing certificate and profile
         env:
@@ -80,6 +81,17 @@ jobs:
           cp "$RUNNER_TEMP/profile.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$UUID.mobileprovision"
           echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
 
+      - name: Live Activity extension profile
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8_BASE64 }}
+        run: |
+          set -e
+          python3 -m venv "$RUNNER_TEMP/asc"
+          "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]==2.10.1"
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db" "$RUNNER_TEMP/asc/bin/python" ios/extension_profile.py
+
       - name: Archive and export IPA
         env:
           TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
@@ -97,6 +109,12 @@ jobs:
                 "CODE_SIGN_IDENTITY" => "Apple Distribution", "CODE_SIGN_IDENTITY[sdk=iphoneos*]" => "Apple Distribution",
                 "PROVISIONING_PROFILE_SPECIFIER" => ENV["PROFILE_NAME"])
             end
+            ext = project.targets.find { |t| t.name == "LiveActivity" }
+            ext.build_configurations.each do |c|
+              c.build_settings.merge!("CODE_SIGN_STYLE" => "Manual", "DEVELOPMENT_TEAM" => ENV["TEAM_ID"],
+                "CODE_SIGN_IDENTITY" => "Apple Distribution", "CODE_SIGN_IDENTITY[sdk=iphoneos*]" => "Apple Distribution",
+                "PROVISIONING_PROFILE_SPECIFIER" => ENV["EXT_PROFILE_NAME"])
+            end
             project.save
           '
           mkdir -p build
@@ -113,7 +131,7 @@ jobs:
             <key>teamID</key><string>${TEAM_ID}</string>
             <key>signingStyle</key><string>manual</string>
             <key>signingCertificate</key><string>Apple Distribution</string>
-            <key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string></dict>
+            <key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string><key>${BUNDLE_ID}.LiveActivity</key><string>${EXT_PROFILE_NAME}</string></dict>
             <key>uploadSymbols</key><true/>
           </dict></plist>
           EOF
