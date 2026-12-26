@@ -239,6 +239,23 @@ class AuthService {
     }
 
     await step(() => _firestore.collection('presence').doc(uid).delete());
+    await step(() async {
+      // The rules cap list queries, so messages are removed page by page.
+      while (true) {
+        final messages = await _firestore
+            .collection('chat')
+            .where('uid', isEqualTo: uid)
+            .limit(50)
+            .get();
+        if (messages.docs.isEmpty) break;
+        final batch = _firestore.batch();
+        for (final message in messages.docs) {
+          batch.delete(message.reference);
+        }
+        await batch.commit();
+      }
+    });
+    await step(() => _firestore.collection('chat_throttle').doc(uid).delete());
     await step(() => RoomApi().leave());
     for (final field in const ['toUid', 'fromUid']) {
       await step(() async {

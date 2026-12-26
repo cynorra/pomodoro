@@ -8,6 +8,7 @@ import 'chart_buckets.dart';
 import 'stats_provider.dart';
 import 'subject_breakdown.dart';
 import 'weekly_report_card.dart';
+import '../../achievements/presentation/progress_widgets.dart';
 import '../../../l10n/l10n_extension.dart';
 import '../../../core/ui/responsive.dart';
 import '../../monetization/presentation/native_ad_card.dart';
@@ -93,6 +94,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
             child: Padding(
               padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
               child: SubjectBreakdown(),
+            ),
+          ),
+          const SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
+              child: StreakMilestoneCard(),
             ),
           ),
           SliverToBoxAdapter(
@@ -407,6 +414,18 @@ class _ActivityChart extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (filter == StatsFilter.week) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.dailyAverage(
+                    (buckets.fold<int>(0, (sum, b) => sum + b.minutes) /
+                            7 /
+                            60)
+                        .toStringAsFixed(1),
+                  ),
+                  style: ZyraTypography.bodySmall,
+                ),
+              ],
               const SizedBox(height: 20),
               SizedBox(
                 height: (context.screenSize.height * 0.26)
@@ -562,16 +581,19 @@ class _AchievementBadges extends StatelessWidget {
   Widget build(BuildContext context) {
     final badges = [
       (
+        id: 'streak_3',
         icon: Icons.local_fire_department_outlined,
         title: l10n.threeDayStreak,
         description: l10n.threeDayStreakDesc,
       ),
       (
+        id: 'points_100',
         icon: Icons.stars_outlined,
         title: l10n.first100Points,
         description: l10n.first100PointsDesc,
       ),
       (
+        id: 'sessions_10',
         icon: Icons.track_changes_outlined,
         title: l10n.focusMaster,
         description: l10n.focusMasterDesc,
@@ -624,6 +646,8 @@ class _AchievementBadges extends StatelessWidget {
                         badges[i].description,
                         style: ZyraTypography.bodySmall,
                       ),
+                      const SizedBox(height: 6),
+                      BadgeProgressBar(achievementId: badges[i].id),
                     ],
                   ),
                 ),

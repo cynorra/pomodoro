@@ -1,7 +1,7 @@
-import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../core/data/models/cafe_item.dart';
 import '../../../core/data/services/audio_service.dart';
 import '../../../core/data/state/user_notifier.dart';
 import '../../../core/ui/zyra_theme.dart';
@@ -11,10 +11,13 @@ import '../../monetization/presentation/native_ad_card.dart';
 import '../../monetization/presentation/rewarded_ad_button.dart';
 import '../../okey/presentation/okey_lobby_tab.dart';
 import '../../social/presentation/send_treat_sheet.dart';
+import '../../chat/presentation/cafe_chat_tab.dart';
+import '../domain/cafe_rules.dart';
 import 'cafe_hall_tab.dart';
 import 'cafe_item_widgets.dart';
 import 'cafe_notifier.dart';
-import 'cafe_whisper_tab.dart';
+import 'decor_section.dart';
+import 'sound_picker.dart';
 
 class VirtualCafeScreen extends ConsumerStatefulWidget {
   const VirtualCafeScreen({super.key});
@@ -25,7 +28,7 @@ class VirtualCafeScreen extends ConsumerStatefulWidget {
 
 class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
   Set<String> _bundledSounds = {};
-  int _activeTab = 0; // 0: Menü, 1: Salon, 2: Fısıltı, 3: Oyun
+  int _activeTab = 0; // 0: menu, 1: hall, 2: chat, 3: games
 
   @override
   void initState() {
@@ -109,25 +112,22 @@ class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
               child: Row(
                 children: [
                   _CafeSegmentTab(
-                    label: 'Menü',
+                    label: l10n.cafeTabMenu,
                     selected: _activeTab == 0,
                     onTap: () => setState(() => _activeTab = 0),
                   ),
                   _CafeSegmentTab(
-                    label: 'Salon',
+                    label: l10n.cafeTabHall,
                     selected: _activeTab == 1,
                     onTap: () => setState(() => _activeTab = 1),
                   ),
-                  // The whisper feed is a local mock-up; App Review would read
-                  // it as an unmoderated chat, so iOS leaves it out.
-                  if (!Platform.isIOS)
-                    _CafeSegmentTab(
-                      label: 'Fısıltı',
-                      selected: _activeTab == 2,
-                      onTap: () => setState(() => _activeTab = 2),
-                    ),
                   _CafeSegmentTab(
-                    label: 'Oyun',
+                    label: l10n.cafeTabChat,
+                    selected: _activeTab == 2,
+                    onTap: () => setState(() => _activeTab = 2),
+                  ),
+                  _CafeSegmentTab(
+                    label: l10n.cafeTabGame,
                     selected: _activeTab == 3,
                     onTap: () => setState(() => _activeTab = 3),
                   ),
@@ -141,10 +141,13 @@ class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
               children: [
                 _MenuTab(),
                 CafeHallTab(
-                  onOpenWhisper: () => setState(() => _activeTab = 2),
+                  onOpenChat: () => setState(() => _activeTab = 2),
                   onOpenGames: () => setState(() => _activeTab = 3),
                 ),
-                const CafeWhisperTab(),
+                if (_activeTab == 2)
+                  const CafeChatTab()
+                else
+                  const SizedBox.shrink(),
                 const OkeyLobbyTab(),
               ],
             ),
@@ -154,89 +157,9 @@ class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
     );
   }
 
-  List<({String file, String icon, String label})> _soundChoices(
-    AppLocalizations l10n,
-  ) =>
-      [
-        (file: 'rain.mp3', icon: '🌧️', label: l10n.rain),
-        (file: 'brown_noise.mp3', icon: '🎧', label: l10n.brownNoise),
-        (file: 'fireplace.mp3', icon: '🔥', label: l10n.fireplace),
-        (file: 'coffee_shop.mp3', icon: '☕', label: l10n.coffeeShop),
-        (file: 'lofi_beats.mp3', icon: '🎵', label: l10n.lofiBeats),
-      ];
-
-  void _showSoundSelector() {
-    final l10n = AppLocalizations.of(context);
-    final currentSound = AudioService.currentSound;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          color: ZyraColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          border: Border(top: BorderSide(color: ZyraColors.hairlineStrong)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.selectAmbientSound,
-                style: ZyraTypography.titleLarge,
-              ),
-              const SizedBox(height: 14),
-              for (final sound in _soundChoices(l10n))
-                if (_bundledSounds.contains(sound.file))
-                  _SoundOption(
-                    icon: sound.icon,
-                    label: sound.label,
-                    isSelected: currentSound == sound.file,
-                    onTap: () => _selectSound(sound.file, sheetContext),
-                  ),
-              const SizedBox(height: 10),
-              if (currentSound != null)
-                TextButton(
-                  onPressed: () {
-                    AudioService.stopAmbient();
-                    Navigator.pop(sheetContext);
-                    if (mounted) setState(() {});
-                  },
-                  child: Text(l10n.turnOffSound),
-                ),
-              TextButton(
-                onPressed: () => Navigator.pop(sheetContext),
-                child: Text(
-                  l10n.close,
-                  style: ZyraTypography.labelLarge.copyWith(
-                    color: ZyraColors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _selectSound(String soundFile, BuildContext sheetContext) async {
-    final navigator = Navigator.of(sheetContext);
-    try {
-      await AudioService.playAmbient(soundFile);
-      navigator.pop();
-      if (mounted) setState(() {});
-    } catch (e) {
-      if (mounted) {
-        final l10n = AppLocalizations.of(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.somethingWentWrong)),
-        );
-      }
-    }
+  Future<void> _showSoundSelector() async {
+    await showSoundSelector(context);
+    if (mounted) setState(() {});
   }
 }
 
@@ -307,21 +230,9 @@ class _MenuTab extends ConsumerWidget {
               ),
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.86,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => CafeItemCard(item: items[index]),
-                childCount: items.length,
-              ),
-            ),
-          ),
+          const SliverToBoxAdapter(child: DecorSection()),
+          ..._section(l10n.cafeDrinks, _menuSection(items, food: false)),
+          ..._section(l10n.cafeFood, _menuSection(items, food: true)),
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -360,33 +271,31 @@ class _MenuTab extends ConsumerWidget {
   }
 }
 
-class _SoundOption extends StatelessWidget {
-  final String icon;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
+/// Stored items of one menu section, cheapest first.
+List<CafeItem> _menuSection(List<CafeItem> items, {required bool food}) =>
+    items.where((i) => catalogEntry(i.itemId)?.isFood == food).toList()
+      ..sort((a, b) => a.cost.compareTo(b.cost));
 
-  const _SoundOption({
-    required this.icon,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Text(icon, style: const TextStyle(fontSize: 22)),
-      title: Text(
-        label,
-        style: ZyraTypography.titleMedium.copyWith(
-          color: isSelected ? ZyraColors.primary : ZyraColors.onSurface,
+List<Widget> _section(String title, List<CafeItem> items) => [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Text(title, style: ZyraTypography.titleLarge),
         ),
       ),
-      trailing: isSelected
-          ? const Icon(Icons.check_circle_rounded, color: ZyraColors.primary)
-          : null,
-      onTap: onTap,
-    );
-  }
-}
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverGrid(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 220,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.86,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => CafeItemCard(item: items[index]),
+            childCount: items.length,
+          ),
+        ),
+      ),
+    ];

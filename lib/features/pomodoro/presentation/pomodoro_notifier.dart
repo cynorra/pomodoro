@@ -57,6 +57,8 @@ class PomodoroNotifier extends Notifier<PomodoroState>
     if (calendarDaysBetween(_lastResetDate, now) > 0) {
       _completedFocusSessions = 0;
       _lastResetDate = now;
+      // Not during build(), where there is no state yet.
+      if (stateOrNull != null) state = state.copyWith(completedFocus: 0);
     }
   }
 
@@ -196,6 +198,9 @@ class PomodoroNotifier extends Notifier<PomodoroState>
     );
   }
 
+  /// Leaves the current session without points and moves to the next one.
+  void skipSession() => selectSessionType(skipTarget(state.sessionType));
+
   void _startTimer() {
     _timer?.cancel();
     _deadline = DateTime.now().add(
@@ -298,6 +303,7 @@ class PomodoroNotifier extends Notifier<PomodoroState>
         isRunning: false,
         remainingSeconds: nextDuration * 60,
         sessionType: nextSessionType,
+        completedFocus: _completedFocusSessions,
         lastReward: SessionReward(
           id: (state.lastReward?.id ?? 0) + 1,
           points: pointsEarned,

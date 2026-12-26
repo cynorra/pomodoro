@@ -38,11 +38,11 @@
   "first100Points": "First 100 Points",
   "first100PointsDesc": "Collect 100 points",
   "focusMaster": "Focus Master",
-  "focusMasterDesc": "Complete 10 sessions",
+  "focusMasterDesc": "Study for 10 hours",
   "weekStreak": "1 Week Streak",
   "weekStreakDesc": "Study 7 days in a row",
   "pointHunter": "Point Hunter",
-  "pointHunterDesc": "Collect 500 points",
+  "pointHunterDesc": "Collect 1000 points",
   "dailyMotivation": "Daily Motivation",
   "motivationText": "Success is the sum of small efforts repeated day in and day out. Take one more step today! 🚀",
   "language": "Language",
@@ -741,5 +741,85 @@
       }
     }
   },
-  "sfxTitle": "Sound effects"
+  "sfxTitle": "Sound effects",
+  "cafeTabMenu": "Menu",
+  "cafeTabHall": "Hall",
+  "cafeTabChat": "Chat",
+  "cafeTabGame": "Games",
+  "cafeDrinks": "Drinks",
+  "cafeFood": "Food",
+  "chatHint": "Write a message...",
+  "chatSend": "Send",
+  "chatEmpty": "No messages yet. Say hello.",
+  "chatSignIn": "Sign in to join the chat.",
+  "chatClosed": "The chat is closed for now.",
+  "chatRulesTitle": "Chat rules",
+  "chatRulesBody": "Be kind. Swearing, insults, harassment, links and personal details are not allowed. Everyone can see your messages and your name. Offenders can be reported, blocked and removed. You must be at least 13 to chat.",
+  "chatAccept": "I agree",
+  "chatTooLong": "That message is too long.",
+  "chatNoContact": "Links and contact details are not allowed.",
+  "chatProfanity": "Please keep it clean: swearing and slang are blocked.",
+  "chatTooFast": "Wait a few seconds before the next message.",
+  "chatHidden": "Message hidden",
+  "chatDelete": "Delete message",
+  "chatReport": "Report message",
+  "chatBlock": "Block this person",
+  "chatReported": "Report sent. Thank you.",
+  "chatAlreadyReported": "You already reported this person.",
+  "chatBlocked": "Blocked. You will not see their messages.",
+  "hallTitle": "Studying now",
+  "hallEmpty": "Nobody is showing their focus session right now. Turn on focus status to appear here.",
+  "hallMinutesLeft": "{minutes} min left",
+  "@hallMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "skipSession": "Skip",
+  "tonightsOrder": "Tonight's Order",
+  "ambientSoundLabel": "Ambient sound",
+  "brewChoice": "Brew choice",
+  "soundOff": "Off",
+  "noBrew": "Order in the cafe",
+  "volume": "Volume",
+  "cafeDecor": "Your Corner",
+  "decorOwned": "Unlocked",
+  "decorNotEnough": "Not enough points yet",
+  "sessionOfFour": "Session {n} of 4",
+  "@sessionOfFour": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "decorPrice": "{cost} PTS",
+  "@decorPrice": {
+    "placeholders": {
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyAverage": "Daily average: {hours} h",
+  "@dailyAverage": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "streakNextMilestone": "Next milestone: {current}/{target} days",
+  "@streakNextMilestone": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  }
 }

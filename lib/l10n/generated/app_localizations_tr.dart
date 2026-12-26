@@ -124,7 +124,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get focusMaster => 'Odak Ustası';
 
   @override
-  String get focusMasterDesc => '10 seans tamamla';
+  String get focusMasterDesc => '10 saat çalış';
 
   @override
   String get weekStreak => '1 Hafta Seri';
@@ -136,7 +136,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pointHunter => 'Puan Avcısı';
 
   @override
-  String get pointHunterDesc => '500 puan topla';
+  String get pointHunterDesc => '1000 puan topla';
 
   @override
   String get dailyMotivation => 'Günün Motivasyonu';
@@ -1152,4 +1152,142 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sfxTitle => 'Ses efektleri';
+
+  @override
+  String get cafeTabMenu => 'Menü';
+
+  @override
+  String get cafeTabHall => 'Salon';
+
+  @override
+  String get cafeTabChat => 'Sohbet';
+
+  @override
+  String get cafeTabGame => 'Oyun';
+
+  @override
+  String get cafeDrinks => 'İçecekler';
+
+  @override
+  String get cafeFood => 'Yiyecekler';
+
+  @override
+  String get chatHint => 'Bir mesaj yaz...';
+
+  @override
+  String get chatSend => 'Gönder';
+
+  @override
+  String get chatEmpty => 'Henüz mesaj yok. İlk selamı sen ver.';
+
+  @override
+  String get chatSignIn => 'Sohbete katılmak için giriş yap.';
+
+  @override
+  String get chatClosed => 'Sohbet şu an kapalı.';
+
+  @override
+  String get chatRulesTitle => 'Sohbet kuralları';
+
+  @override
+  String get chatRulesBody =>
+      'Saygılı ol. Küfür, argo, hakaret, taciz, bağlantı ve kişisel bilgi paylaşmak yasak. Mesajların ve adın herkese görünür. Kurala uymayanlar şikayet edilebilir, engellenebilir ve sohbetten çıkarılabilir. Sohbet için en az 13 yaşında olmalısın.';
+
+  @override
+  String get chatAccept => 'Kabul ediyorum';
+
+  @override
+  String get chatTooLong => 'Mesaj çok uzun.';
+
+  @override
+  String get chatNoContact => 'Bağlantı ve iletişim bilgisi paylaşılamaz.';
+
+  @override
+  String get chatProfanity => 'Küfür ve argo gönderilemez.';
+
+  @override
+  String get chatTooFast => 'Yeni mesaj için birkaç saniye bekle.';
+
+  @override
+  String get chatHidden => 'Mesaj gizlendi';
+
+  @override
+  String get chatDelete => 'Mesajı sil';
+
+  @override
+  String get chatReport => 'Mesajı şikayet et';
+
+  @override
+  String get chatBlock => 'Bu kişiyi engelle';
+
+  @override
+  String get chatReported => 'Şikayetin iletildi, teşekkürler.';
+
+  @override
+  String get chatAlreadyReported => 'Bu kişiyi zaten şikayet ettin.';
+
+  @override
+  String get chatBlocked => 'Engellendi. Mesajlarını artık görmeyeceksin.';
+
+  @override
+  String get hallTitle => 'Şu an çalışanlar';
+
+  @override
+  String get hallEmpty =>
+      'Şu an odak durumunu paylaşan kimse yok. Burada görünmek için odak durumunu aç.';
+
+  @override
+  String hallMinutesLeft(int minutes) {
+    return '$minutes dk kaldı';
+  }
+
+  @override
+  String get skipSession => 'Atla';
+
+  @override
+  String get tonightsOrder => 'Bu Akşamki Sipariş';
+
+  @override
+  String get ambientSoundLabel => 'Ortam sesi';
+
+  @override
+  String get brewChoice => 'İçecek seçimi';
+
+  @override
+  String get soundOff => 'Kapalı';
+
+  @override
+  String get noBrew => 'Kafeden söyle';
+
+  @override
+  String get volume => 'Ses düzeyi';
+
+  @override
+  String get cafeDecor => 'Köşen';
+
+  @override
+  String get decorOwned => 'Açık';
+
+  @override
+  String get decorNotEnough => 'Puanın henüz yetmiyor';
+
+  @override
+  String sessionOfFour(int n) {
+    return 'Seans $n / 4';
+  }
+
+  @override
+  String decorPrice(int cost) {
+    return '$cost PUAN';
+  }
+
+  @override
+  String dailyAverage(String hours) {
+    return 'Günlük ortalama: $hours sa';
+  }
+
+  @override
+  String streakNextMilestone(int current, int target) {
+    return 'Sıradaki hedef: $current/$target gün';
+  }
 }

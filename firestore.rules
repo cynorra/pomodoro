@@ -159,19 +159,65 @@ service cloud.firestore {
             || request.auth.uid == resource.data.fromUid);
     }
 
+    // Cafe chat. Each message must be written together with the sender's
+    // throttle document, which only moves forward every 8 seconds, so one
+    // account cannot flood the room. The word list is a backstop for altered
+    // apps; the app itself filters much more, both on send and on display.
+    match /chat/{messageId} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && request.query.limit <= 50;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'text', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 1
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 1
+        && request.resource.data.text.size() <= 200
+        && !request.resource.data.text.lower().matches(
+             '(?s).*(orospu|siktir|pezevenk|yarrak|fuck|nigger|nigga|asshole|motherf).*')
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/chat_throttle/$(request.auth.uid)).data.lastAt
+             == request.time
+        && getAfter(/databases/$(database)/documents/chat_throttle/$(request.auth.uid)).data.lastId
+             == messageId;
+      allow update: if false;
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
+    match /chat_throttle/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastAt', 'lastId'])
+        && request.resource.data.lastAt == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastAt', 'lastId'])
+        && request.resource.data.lastAt == request.time
+        && request.time > resource.data.lastAt + duration.value(8, 's');
+      // Account deletion. Deleting and re-creating would skip the wait, so it
+      // is only allowed once the wait is over.
+      allow delete: if request.auth != null && request.auth.uid == uid
+        && request.time > resource.data.lastAt + duration.value(8, 's');
+    }
+
     // Player reports: write-only for signed-in users, one per reporter and
     // player (the document id encodes both), never readable from the app.
     match /reports/{reportId} {
       allow create: if request.auth != null
         && request.resource.data.keys().hasOnly(
-             ['reportedUid', 'reporterUid', 'reason', 'createdAt'])
+             ['reportedUid', 'reporterUid', 'reason', 'createdAt', 'message'])
+        && (!('message' in request.resource.data)
+            || (request.resource.data.message is string
+                && request.resource.data.message.size() <= 200))
         && request.resource.data.keys().hasAll(
              ['reportedUid', 'reporterUid', 'reason', 'createdAt'])
         && request.resource.data.reporterUid == request.auth.uid
         && request.resource.data.reportedUid is string
         && request.resource.data.reportedUid.size() <= 128
         && reportId == request.auth.uid + '_' + request.resource.data.reportedUid
-        && request.resource.data.reason in ['inappropriateName', 'cheating', 'other']
+        && request.resource.data.reason in ['inappropriateName', 'inappropriateMessage', 'cheating', 'other']
         && request.resource.data.createdAt == request.time;
       allow read, update, delete: if false;
     }

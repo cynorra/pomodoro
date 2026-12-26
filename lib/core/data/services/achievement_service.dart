@@ -2,14 +2,18 @@ import 'package:isar_community/isar.dart';
 import '../database/database_service.dart';
 import '../models/achievement.dart';
 import '../models/user_stats.dart';
-import '../models/study_session.dart';
+import '../../../features/achievements/domain/progress.dart';
 import '../../utils/global_exception_handler.dart';
 
 class AchievementService {
   static Future<void> seedDefaultAchievements() async {
     try {
-      final count = await DatabaseService.instance.achievements.count();
-      if (count > 0) return;
+      final existing =
+          await DatabaseService.instance.achievements.where().findAll();
+      if (existing.isNotEmpty) {
+        await _refreshTexts(existing);
+        return;
+      }
 
       final defaults = [
         Achievement(
@@ -32,8 +36,8 @@ class AchievementService {
           achievementId: 'sessions_10',
           nameTr: 'Odak Ustası',
           nameEn: 'Focus Master',
-          descriptionTr: '10 seans tamamla',
-          descriptionEn: 'Complete 10 sessions',
+          descriptionTr: '10 saat çalış',
+          descriptionEn: 'Study for 10 hours',
           iconEmoji: '🎯',
         ),
         Achievement(
@@ -48,8 +52,8 @@ class AchievementService {
           achievementId: 'points_500',
           nameTr: 'Puan Avcısı',
           nameEn: 'Point Hunter',
-          descriptionTr: '500 puan topla',
-          descriptionEn: 'Collect 500 points',
+          descriptionTr: '1000 puan topla',
+          descriptionEn: 'Collect 1000 points',
           iconEmoji: '🏆',
         ),
       ];
@@ -62,17 +66,33 @@ class AchievementService {
     }
   }
 
+  /// Installs seeded before the targets changed keep their unlocked badges but
+  /// must show the new wording.
+  static Future<void> _refreshTexts(List<Achievement> existing) async {
+    const texts = {
+      'sessions_10': ('10 saat çalış', 'Study for 10 hours'),
+      'points_500': ('1000 puan topla', 'Collect 1000 points'),
+    };
+    final changed = <Achievement>[];
+    for (final a in existing) {
+      final text = texts[a.achievementId];
+      if (text == null || a.descriptionEn == text.$2) continue;
+      a.descriptionTr = text.$1;
+      a.descriptionEn = text.$2;
+      changed.add(a);
+    }
+    if (changed.isEmpty) return;
+    await DatabaseService.instance.writeTxn(() async {
+      await DatabaseService.instance.achievements.putAll(changed);
+    });
+  }
+
   static Future<List<Achievement>> checkAndUnlockAchievements() async {
     try {
       final stats =
           await DatabaseService.instance.userStats.where().findFirst();
       if (stats == null) return [];
 
-      // Breaks are not study sessions.
-      final totalSessions = await DatabaseService.instance.studySessions
-          .filter()
-          .sessionTypeEqualTo('focus')
-          .count();
       final achievements =
           await DatabaseService.instance.achievements.where().findAll();
       final newlyUnlocked = <Achievement>[];
@@ -81,25 +101,12 @@ class AchievementService {
       for (final achievement in achievements) {
         if (achievement.isUnlocked) continue;
 
-        bool shouldUnlock = false;
-
-        switch (achievement.achievementId) {
-          case 'streak_3':
-            shouldUnlock = stats.currentStreak >= 3;
-            break;
-          case 'streak_7':
-            shouldUnlock = stats.currentStreak >= 7;
-            break;
-          case 'points_100':
-            shouldUnlock = stats.lifetimePointsEarned >= 100;
-            break;
-          case 'points_500':
-            shouldUnlock = stats.lifetimePointsEarned >= 500;
-            break;
-          case 'sessions_10':
-            shouldUnlock = totalSessions >= 10;
-            break;
-        }
+        final shouldUnlock = badgeEarned(
+          achievement.achievementId,
+          streak: stats.currentStreak,
+          lifetimePoints: stats.lifetimePointsEarned,
+          studyMinutes: stats.totalStudyMinutes,
+        );
 
         if (shouldUnlock) {
           achievement.isUnlocked = true;

@@ -63,7 +63,7 @@ import 'app_localizations_tr.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,16 +86,16 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('tr')
+    Locale('tr'),
   ];
 
   /// No description provided for @appTitle.
@@ -329,7 +329,7 @@ abstract class AppLocalizations {
   /// No description provided for @focusMasterDesc.
   ///
   /// In en, this message translates to:
-  /// **'Complete 10 sessions'**
+  /// **'Study for 10 hours'**
   String get focusMasterDesc;
 
   /// No description provided for @weekStreak.
@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @pointHunterDesc.
   ///
   /// In en, this message translates to:
-  /// **'Collect 500 points'**
+  /// **'Collect 1000 points'**
   String get pointHunterDesc;
 
   /// No description provided for @dailyMotivation.
@@ -2083,6 +2083,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sound effects'**
   String get sfxTitle;
+
+  /// No description provided for @cafeTabMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get cafeTabMenu;
+
+  /// No description provided for @cafeTabHall.
+  ///
+  /// In en, this message translates to:
+  /// **'Hall'**
+  String get cafeTabHall;
+
+  /// No description provided for @cafeTabChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get cafeTabChat;
+
+  /// No description provided for @cafeTabGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get cafeTabGame;
+
+  /// No description provided for @cafeDrinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinks'**
+  String get cafeDrinks;
+
+  /// No description provided for @cafeFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get cafeFood;
+
+  /// No description provided for @chatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message...'**
+  String get chatHint;
+
+  /// No description provided for @chatSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get chatSend;
+
+  /// No description provided for @chatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Say hello.'**
+  String get chatEmpty;
+
+  /// No description provided for @chatSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to join the chat.'**
+  String get chatSignIn;
+
+  /// No description provided for @chatClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The chat is closed for now.'**
+  String get chatClosed;
+
+  /// No description provided for @chatRulesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat rules'**
+  String get chatRulesTitle;
+
+  /// No description provided for @chatRulesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Be kind. Swearing, insults, harassment, links and personal details are not allowed. Everyone can see your messages and your name. Offenders can be reported, blocked and removed. You must be at least 13 to chat.'**
+  String get chatRulesBody;
+
+  /// No description provided for @chatAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree'**
+  String get chatAccept;
+
+  /// No description provided for @chatTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That message is too long.'**
+  String get chatTooLong;
+
+  /// No description provided for @chatNoContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Links and contact details are not allowed.'**
+  String get chatNoContact;
+
+  /// No description provided for @chatProfanity.
+  ///
+  /// In en, this message translates to:
+  /// **'Please keep it clean: swearing and slang are blocked.'**
+  String get chatProfanity;
+
+  /// No description provided for @chatTooFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a few seconds before the next message.'**
+  String get chatTooFast;
+
+  /// No description provided for @chatHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Message hidden'**
+  String get chatHidden;
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message'**
+  String get chatDelete;
+
+  /// No description provided for @chatReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report message'**
+  String get chatReport;
+
+  /// No description provided for @chatBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this person'**
+  String get chatBlock;
+
+  /// No description provided for @chatReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent. Thank you.'**
+  String get chatReported;
+
+  /// No description provided for @chatAlreadyReported.
+  ///
+  /// In en, this message translates to:
+  /// **'You already reported this person.'**
+  String get chatAlreadyReported;
+
+  /// No description provided for @chatBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked. You will not see their messages.'**
+  String get chatBlocked;
+
+  /// No description provided for @hallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Studying now'**
+  String get hallTitle;
+
+  /// No description provided for @hallEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is showing their focus session right now. Turn on focus status to appear here.'**
+  String get hallEmpty;
+
+  /// No description provided for @hallMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left'**
+  String hallMinutesLeft(int minutes);
+
+  /// No description provided for @skipSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipSession;
+
+  /// No description provided for @tonightsOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight\'s Order'**
+  String get tonightsOrder;
+
+  /// No description provided for @ambientSoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambient sound'**
+  String get ambientSoundLabel;
+
+  /// No description provided for @brewChoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Brew choice'**
+  String get brewChoice;
+
+  /// No description provided for @soundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get soundOff;
+
+  /// No description provided for @noBrew.
+  ///
+  /// In en, this message translates to:
+  /// **'Order in the cafe'**
+  String get noBrew;
+
+  /// No description provided for @volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// No description provided for @cafeDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Corner'**
+  String get cafeDecor;
+
+  /// No description provided for @decorOwned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get decorOwned;
+
+  /// No description provided for @decorNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough points yet'**
+  String get decorNotEnough;
+
+  /// No description provided for @sessionOfFour.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {n} of 4'**
+  String sessionOfFour(int n);
+
+  /// No description provided for @decorPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{cost} PTS'**
+  String decorPrice(int cost);
+
+  /// No description provided for @dailyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily average: {hours} h'**
+  String dailyAverage(String hours);
+
+  /// No description provided for @streakNextMilestone.
+  ///
+  /// In en, this message translates to:
+  /// **'Next milestone: {current}/{target} days'**
+  String streakNextMilestone(int current, int target);
 }
 
 class _AppLocalizationsDelegate
@@ -2112,8 +2364,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }
