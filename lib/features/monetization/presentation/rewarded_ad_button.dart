@@ -31,7 +31,8 @@ class RewardedAdButton extends ConsumerWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: isReady ? () => _watchAd(context, ref) : null,
+          // Tappable while loading too: the tap retries and says why.
+          onTap: () => _watchAd(context, ref),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -97,13 +98,14 @@ class RewardedAdButton extends ConsumerWidget {
   }
 
   Future<void> _watchAd(BuildContext context, WidgetRef ref) async {
+    final user = ref.read(userProvider.notifier);
     final result = await AdService.showRewardedAd();
+    if (result == RewardedAdResult.rewarded) await user.addPoints(50);
 
     if (!context.mounted) return;
 
     switch (result) {
       case RewardedAdResult.rewarded:
-        ref.read(userProvider.notifier).addPoints(50);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(context.l10n.adRewardEarned),
