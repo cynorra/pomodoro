@@ -239,7 +239,7 @@ class _TopHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'NOCTURNE',
+                'STUDY CAFE',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: ZyraTypography.titleLarge.copyWith(

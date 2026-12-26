@@ -226,6 +226,8 @@ class NotificationService {
             chronometerCountDown: true,
             timeoutAfter: remaining.inMilliseconds,
             category: AndroidNotificationCategory.progress,
+            // The countdown is useful exactly when the phone is locked.
+            visibility: NotificationVisibility.public,
             color: _accent,
             icon: '@drawable/ic_stat_notification',
           ),

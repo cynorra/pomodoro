@@ -53,7 +53,7 @@ class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'NOCTURNE',
+              'STUDY CAFE',
               style: ZyraTypography.titleLarge.copyWith(
                 fontSize: 18,
                 letterSpacing: 1.8,

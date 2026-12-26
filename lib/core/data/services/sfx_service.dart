@@ -16,7 +16,10 @@ enum Sfx {
   purchase('fx_purchase.wav'),
 
   /// A break is over.
-  breakEnd('fx_break_end.wav');
+  breakEnd('fx_break_end.wav'),
+
+  /// A game tile lands on wood.
+  tile('fx_tile.wav');
 
   const Sfx(this.file);
   final String file;

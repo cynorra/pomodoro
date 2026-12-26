@@ -40,7 +40,8 @@ class OkeyLobbyTab extends StatelessWidget {
                   Expanded(
                     child: Text(
                       'Oyun Köşesi · Arka Salon',
-                      style: ZyraTypography.headlineMedium.copyWith(fontSize: 20),
+                      style:
+                          ZyraTypography.headlineMedium.copyWith(fontSize: 20),
                     ),
                   ),
                   const NocturnePillBadge(
@@ -89,10 +90,14 @@ class OkeyLobbyTab extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _SeatBadge(initials: 'SM', name: 'Selin M.', ready: true),
-                        _SeatBadge(initials: 'TK', name: 'Tolga K.', ready: true),
-                        _SeatBadge(initials: 'AS', name: 'Aylin S.', ready: true),
-                        _SeatBadge(initials: 'SEN', name: 'Koltuk 04', ready: false),
+                        _SeatBadge(
+                            initials: 'SM', name: 'Selin M.', ready: true),
+                        _SeatBadge(
+                            initials: 'TK', name: 'Tolga K.', ready: true),
+                        _SeatBadge(
+                            initials: 'AS', name: 'Aylin S.', ready: true),
+                        _SeatBadge(
+                            initials: 'SEN', name: 'Koltuk 04', ready: false),
                       ],
                     ),
                     const SizedBox(height: 18),

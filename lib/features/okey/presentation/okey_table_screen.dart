@@ -4,6 +4,8 @@ import '../../../core/data/services/sfx_service.dart';
 import '../../../core/ui/zyra_theme.dart';
 import '../../../core/ui/widgets/glass_card.dart';
 import '../domain/okey_engine.dart';
+import 'okey_rack.dart';
+import 'okey_tile.dart';
 import 'okey_scorecard_sheet.dart';
 
 /// Playable Nocturne Atelier 101 Okey table with wooden rack, draw/discard flow,
@@ -28,6 +30,35 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
   int _handNumber = 1;
   String _statusText = 'Sıra Sende: Bir taş seç ve Sağa Taş At kutusuna bırak.';
 
+  /// Opponents are moving: the player can neither draw nor open.
+  bool _opponentsPlaying = false;
+  int _opponent = -1; // 0 right, 1 top, 2 left
+  final Set<int> _flying = {};
+  int _deal = 0;
+
+  final _deckKey = GlobalKey();
+  final _leftKey = GlobalKey();
+  final _rightKey = GlobalKey();
+  final _topKey = GlobalKey();
+  final _rackKey = GlobalKey();
+
+  bool get _canDraw =>
+      !_hasDrawnThisTurn && !_opponentsPlaying && _deck.isNotEmpty;
+
+  /// Top-left a tile needs so that it is centred on the widget with [key].
+  Offset _spot(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return Offset.zero;
+    return box.localToGlobal(box.size.center(Offset.zero)) -
+        const Offset(OkeyRack.tileWidth / 2, OkeyRack.tileHeight / 2);
+  }
+
+  Offset _rackSpot(int index) {
+    final box = _rackKey.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null) return Offset.zero;
+    return box.localToGlobal(OkeyRack.slotOffset(box.size.width, index));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -46,58 +77,119 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
     _deck = full.sublist(16);
     _selectedIndex = null;
     _hasDrawnThisTurn = true;
+    _opponentsPlaying = false;
+    _opponent = -1;
+    _flying.clear();
+    _deal++;
     _statusText = 'Sıra Sende: 15 taşla başladın, bir taşı sağa at.';
   }
 
-  void _drawFromDeck() {
-    if (_hasDrawnThisTurn || _deck.isEmpty) return;
+  /// Takes a tile into the rack. [at] is the slot it was dropped on; a tap has
+  /// none, so the tile flies to the end of the rack.
+  Future<void> _take(OkeyTile tile, GlobalKey source, int? at) async {
+    final index = (at ?? _rack.length).clamp(0, _rack.length);
+    final from = _spot(source);
     HapticFeedback.selectionClick();
-    SfxService.play(Sfx.coin);
     setState(() {
-      _rack.add(_deck.removeLast());
+      _rack.insert(index, tile);
       _hasDrawnThisTurn = true;
-      _selectedIndex = _rack.length - 1;
-      _statusText = 'Desteden taş çektin. Şimdi bir taşı Sağa Taş At kutusuna at.';
+      _selectedIndex = index;
+      if (at == null) _flying.add(tile.id);
+      _statusText = 'Taşı aldın. Şimdi bir taşı sağa at.';
     });
+    if (at != null) return;
+    await flyTile(
+      context,
+      child: OkeyTileChip(tile: tile, okeyRef: _okeyRef),
+      from: from,
+      to: _rackSpot(index),
+    );
+    if (!mounted) return;
+    SfxService.play(Sfx.tile);
+    setState(() => _flying.remove(tile.id));
   }
 
-  void _takeLeftDiscard() {
-    if (_hasDrawnThisTurn || _leftDiscard == null) return;
-    HapticFeedback.selectionClick();
+  void _drawFromDeck([int? at]) {
+    if (!_canDraw) return;
+    _take(_deck.removeLast(), _deckKey, at);
+  }
+
+  void _takeLeftDiscard([int? at]) {
+    final tile = _leftDiscard;
+    if (_hasDrawnThisTurn || _opponentsPlaying || tile == null) return;
+    _leftDiscard = null;
+    _take(tile, _leftKey, at);
+  }
+
+  /// Throws the tile at [index]. A tap makes it fly there; a drag already did.
+  Future<void> _discard(int index, {required bool fly}) async {
+    if (!_hasDrawnThisTurn || _opponentsPlaying) return;
+    final from = _rackSpot(index);
+    final hand = _deal;
+    HapticFeedback.mediumImpact();
+    final thrown = _rack[index];
     setState(() {
-      _rack.add(_leftDiscard!);
-      _leftDiscard = null;
-      _hasDrawnThisTurn = true;
-      _selectedIndex = _rack.length - 1;
-      _statusText = 'Soldaki taşı aldın. Şimdi bir taşı Sağa Taş At kutusuna at.';
+      _rack.removeAt(index);
+      _selectedIndex = null;
+      _hasDrawnThisTurn = false;
+      _opponentsPlaying = true;
+      _statusText = 'Rakipler oynuyor...';
     });
+    if (fly) {
+      await flyTile(
+        context,
+        child: OkeyTileChip(tile: thrown, okeyRef: _okeyRef),
+        from: from,
+        to: _spot(_rightKey),
+      );
+      if (!mounted || hand != _deal) return;
+    }
+    SfxService.play(Sfx.tile);
+    setState(() => _rightDiscard = thrown);
+    await _playOpponents(thrown, hand);
   }
 
   void _discardSelected() {
-    if (!_hasDrawnThisTurn || _selectedIndex == null) return;
-    HapticFeedback.mediumImpact();
-    final thrown = _rack.removeAt(_selectedIndex!);
-    setState(() {
-      _rightDiscard = thrown;
-      _selectedIndex = null;
-      _hasDrawnThisTurn = false;
-      _statusText = 'Rakipler oynuyor...';
-    });
+    final index = _selectedIndex;
+    if (index != null) _discard(index, fly: true);
+  }
 
-    // Simulate 3 quick quiet opponent turns
-    Future.delayed(const Duration(milliseconds: 650), () {
+  /// Three quiet turns, shown one after another: each opponent takes a tile
+  /// from the deck, and the last one throws to our left.
+  Future<void> _playOpponents(OkeyTile thrown, int hand) async {
+    bool stale() => !mounted || hand != _deal;
+
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+    if (stale()) return;
+    if (_deck.length <= 3) {
+      _finishHand(userWon: false, finishingTile: thrown.label);
+      return;
+    }
+    final seats = [_rightKey, _topKey, _leftKey];
+    for (var i = 0; i < seats.length; i++) {
+      final tile = _deck.removeLast();
       if (!mounted) return;
-      if (_deck.length <= 3) {
-        _finishHand(userWon: false, finishingTile: thrown.label);
-        return;
+      setState(() => _opponent = i);
+      await flyTile(
+        context,
+        child: const OkeyTileBack(),
+        from: _spot(_deckKey),
+        to: _spot(seats[i]),
+      );
+      if (stale()) return;
+      if (i == 2) {
+        SfxService.play(Sfx.tile);
+        setState(() => _leftDiscard = tile);
       }
-      setState(() {
-        // Each opponent draws from deck; last opponent discards to our left
-        _deck.removeLast();
-        _deck.removeLast();
-        _leftDiscard = _deck.removeLast();
-        _statusText = 'Sıra Sende: Ortadan taş çek veya soldaki ${_leftDiscard!.label} taşını al.';
-      });
+      await Future<void>.delayed(const Duration(milliseconds: 140));
+      if (stale()) return;
+    }
+    HapticFeedback.lightImpact();
+    setState(() {
+      _opponent = -1;
+      _opponentsPlaying = false;
+      _statusText =
+          'Sıra Sende: Ortadan taş çek veya soldaki ${_leftDiscard!.label} taşını al.';
     });
   }
 
@@ -146,9 +238,6 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
   @override
   Widget build(BuildContext context) {
     final eval = OkeyEngine.evaluateRack(_rack, _okeyRef);
-    final topRow = _rack.take(8).toList();
-    final bottomRow = _rack.length > 8 ? _rack.sublist(8) : <OkeyTile>[];
-
     return Scaffold(
       backgroundColor: ZyraColors.feltDark,
       appBar: AppBar(
@@ -196,12 +285,16 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
           child: Column(
             children: [
               // Top opponent
-              const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 6),
-                child: _OpponentPill(
-                  initials: 'SM',
-                  name: 'Selin M.',
-                  meta: '14 Taş · Çift Açmadı',
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+                child: _Turn(
+                  key: _topKey,
+                  active: _opponent == 1,
+                  child: const _OpponentPill(
+                    initials: 'SM',
+                    name: 'Selin M.',
+                    meta: '14 Taş · Çift Açmadı',
+                  ),
                 ),
               ),
 
@@ -212,103 +305,171 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          _SideDiscardSlot(
-                            label: 'SANA ATILAN',
-                            tile: _leftDiscard,
-                            okeyRef: _okeyRef,
-                            highlighted: !_hasDrawnThisTurn && _leftDiscard != null,
-                            onTap: _takeLeftDiscard,
-                          ),
-                          // Center Indicator + Deck
-                          GlassCard(
-                            color: ZyraColors.background.withValues(alpha: 0.85),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 12,
-                            ),
+                      LayoutBuilder(
+                        builder: (context, box) => FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: box.maxWidth < 420 ? 420 : box.maxWidth,
                             child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Column(
-                                  children: [
-                                    Text(
-                                      'GÖSTERGE',
-                                      style: ZyraTypography.dataMono.copyWith(
-                                        fontSize: 9,
-                                        color: ZyraColors.textTertiary,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    _TileChip(
-                                      tile: _indicator,
-                                      okeyRef: _okeyRef,
-                                      small: true,
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(width: 14),
-                                GestureDetector(
-                                  onTap: _drawFromDeck,
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        'ORTA DESTE',
-                                        style: ZyraTypography.dataMono.copyWith(
-                                          fontSize: 9,
-                                          color: !_hasDrawnThisTurn
-                                              ? ZyraColors.primary
-                                              : ZyraColors.textTertiary,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Container(
-                                        width: 44,
-                                        height: 58,
-                                        decoration: BoxDecoration(
-                                          color: ZyraColors.surfaceElevated,
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(
-                                            color: !_hasDrawnThisTurn
-                                                ? ZyraColors.primary
-                                                : ZyraColors.hairlineStrong,
-                                            width: !_hasDrawnThisTurn ? 1.8 : 1,
+                                _Turn(
+                                  key: _leftKey,
+                                  active: _opponent == 2,
+                                  child: OkeyDraggable(
+                                    data: const LeftDiscardDrag(),
+                                    enabled: !_hasDrawnThisTurn &&
+                                        !_opponentsPlaying &&
+                                        _leftDiscard != null,
+                                    feedback: _leftDiscard == null
+                                        ? const SizedBox.shrink()
+                                        : OkeyTileChip(
+                                            tile: _leftDiscard!,
+                                            okeyRef: _okeyRef,
                                           ),
-                                        ),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            const Icon(
-                                              Icons.add_rounded,
-                                              size: 16,
-                                              color: ZyraColors.primary,
+                                    child: _SideDiscardSlot(
+                                      label: 'SANA ATILAN',
+                                      tile: _leftDiscard,
+                                      okeyRef: _okeyRef,
+                                      highlighted: !_hasDrawnThisTurn &&
+                                          !_opponentsPlaying &&
+                                          _leftDiscard != null,
+                                      onTap: _takeLeftDiscard,
+                                    ),
+                                  ),
+                                ),
+                                // Center Indicator + Deck
+                                GlassCard(
+                                  color: ZyraColors.background
+                                      .withValues(alpha: 0.85),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Column(
+                                        children: [
+                                          Text(
+                                            'GÖSTERGE',
+                                            style: ZyraTypography.dataMono
+                                                .copyWith(
+                                              fontSize: 9,
+                                              color: ZyraColors.textTertiary,
                                             ),
-                                            Text(
-                                              '${_deck.length}',
-                                              style: ZyraTypography.dataMono
-                                                  .copyWith(fontSize: 12),
-                                            ),
-                                          ],
+                                          ),
+                                          const SizedBox(height: 6),
+                                          OkeyTileChip(
+                                            tile: _indicator,
+                                            okeyRef: _okeyRef,
+                                            small: true,
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(width: 14),
+                                      OkeyDraggable(
+                                        data: const DeckDrag(),
+                                        enabled: _canDraw,
+                                        feedback: const OkeyTileBack(),
+                                        child: GestureDetector(
+                                          onTap: _drawFromDeck,
+                                          child: Column(
+                                            children: [
+                                              Text(
+                                                'ORTA DESTE',
+                                                style: ZyraTypography.dataMono
+                                                    .copyWith(
+                                                  fontSize: 9,
+                                                  color: !_hasDrawnThisTurn
+                                                      ? ZyraColors.primary
+                                                      : ZyraColors.textTertiary,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 6),
+                                              Container(
+                                                key: _deckKey,
+                                                width: 44,
+                                                height: 58,
+                                                decoration: BoxDecoration(
+                                                  color: ZyraColors
+                                                      .surfaceElevated,
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                    color: !_hasDrawnThisTurn
+                                                        ? ZyraColors.primary
+                                                        : ZyraColors
+                                                            .hairlineStrong,
+                                                    width: !_hasDrawnThisTurn
+                                                        ? 1.8
+                                                        : 1,
+                                                  ),
+                                                ),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    const Icon(
+                                                      Icons.add_rounded,
+                                                      size: 16,
+                                                      color: ZyraColors.primary,
+                                                    ),
+                                                    Text(
+                                                      '${_deck.length}',
+                                                      style: ZyraTypography
+                                                          .dataMono
+                                                          .copyWith(
+                                                              fontSize: 12),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
+                                _Turn(
+                                  key: _rightKey,
+                                  active: _opponent == 0,
+                                  child: DragTarget<OkeyDrag>(
+                                    onWillAcceptWithDetails: (d) =>
+                                        d.data is RackDrag &&
+                                        _hasDrawnThisTurn &&
+                                        !_opponentsPlaying,
+                                    onAcceptWithDetails: (d) {
+                                      final id = (d.data as RackDrag).tileId;
+                                      final index =
+                                          _rack.indexWhere((t) => t.id == id);
+                                      if (index >= 0) {
+                                        _discard(index, fly: false);
+                                      }
+                                    },
+                                    builder: (context, hovering, _) =>
+                                        AnimatedScale(
+                                      scale: hovering.isNotEmpty ? 1.25 : 1,
+                                      duration:
+                                          const Duration(milliseconds: 160),
+                                      curve: Curves.easeOutBack,
+                                      child: _SideDiscardSlot(
+                                        label: 'SAĞA TAŞ AT',
+                                        tile: _rightDiscard,
+                                        okeyRef: _okeyRef,
+                                        highlighted: hovering.isNotEmpty ||
+                                            (_hasDrawnThisTurn &&
+                                                _selectedIndex != null),
+                                        onTap: _discardSelected,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          _SideDiscardSlot(
-                            label: 'SAĞA TAŞ AT',
-                            tile: _rightDiscard,
-                            okeyRef: _okeyRef,
-                            highlighted:
-                                _hasDrawnThisTurn && _selectedIndex != null,
-                            onTap: _discardSelected,
-                          ),
-                        ],
+                        ),
                       ),
                       const SizedBox(height: 14),
                       Container(
@@ -323,12 +484,16 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
                             color: ZyraColors.primary.withValues(alpha: 0.35),
                           ),
                         ),
-                        child: Text(
-                          _statusText,
-                          textAlign: TextAlign.center,
-                          style: ZyraTypography.bodySmall.copyWith(
-                            fontSize: 12,
-                            color: ZyraColors.primaryBright,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 220),
+                          child: Text(
+                            _statusText,
+                            key: ValueKey(_statusText),
+                            textAlign: TextAlign.center,
+                            style: ZyraTypography.bodySmall.copyWith(
+                              fontSize: 12,
+                              color: ZyraColors.primaryBright,
+                            ),
                           ),
                         ),
                       ),
@@ -346,14 +511,19 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Per Toplamı: ${eval.totalPoints} Puan',
-                            style: ZyraTypography.dataMono.copyWith(
-                              fontSize: 12,
-                              color: eval.canOpen101
-                                  ? ZyraColors.secondaryBright
-                                  : ZyraColors.primaryBright,
-                              fontWeight: FontWeight.w600,
+                          TweenAnimationBuilder<double>(
+                            tween: Tween(end: eval.totalPoints.toDouble()),
+                            duration: const Duration(milliseconds: 450),
+                            curve: Curves.easeOut,
+                            builder: (context, value, _) => Text(
+                              'Per Toplamı: ${value.round()} Puan',
+                              style: ZyraTypography.dataMono.copyWith(
+                                fontSize: 12,
+                                color: eval.canOpen101
+                                    ? ZyraColors.secondaryBright
+                                    : ZyraColors.primaryBright,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           Text(
@@ -385,10 +555,13 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
                     _RackToolBtn(
                       label: 'Eli Aç',
                       primary: true,
-                      onTap: () => _finishHand(
-                        userWon: true,
-                        finishingTile: _okeyRef.label,
-                      ),
+                      onTap: () {
+                        if (_opponentsPlaying) return;
+                        _finishHand(
+                          userWon: true,
+                          finishingTile: _okeyRef.label,
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -401,34 +574,63 @@ class _OkeyTableScreenState extends State<OkeyTableScreen> {
                 decoration: const BoxDecoration(
                   color: ZyraColors.surfaceElevated,
                   border: Border(
-                    top: BorderSide(color: ZyraColors.hairlineStrong, width: 1.5),
+                    top: BorderSide(
+                        color: ZyraColors.hairlineStrong, width: 1.5),
                   ),
                 ),
-                child: Column(
-                  children: [
-                    _RackRow(
-                      tiles: topRow,
-                      offset: 0,
-                      selectedIndex: _selectedIndex,
-                      okeyRef: _okeyRef,
-                      meldedIds: eval.meldedTileIds,
-                      onTap: _onTileTap,
-                    ),
-                    const SizedBox(height: 8),
-                    _RackRow(
-                      tiles: bottomRow,
-                      offset: 8,
-                      selectedIndex: _selectedIndex,
-                      okeyRef: _okeyRef,
-                      meldedIds: eval.meldedTileIds,
-                      onTap: _onTileTap,
-                    ),
-                  ],
+                child: OkeyRack(
+                  key: _rackKey,
+                  tiles: _rack,
+                  okeyRef: _okeyRef,
+                  meldedIds: eval.meldedTileIds,
+                  selectedIndex: _selectedIndex,
+                  hiddenIds: _flying,
+                  dealKey: _deal,
+                  canDraw: _canDraw,
+                  onTap: _onTileTap,
+                  onReorder: (from, to) => setState(() {
+                    _rack = OkeyEngine.moveTile(_rack, from, to);
+                    _selectedIndex = null;
+                  }),
+                  onDraw: (source, to) => source is DeckDrag
+                      ? _drawFromDeck(to)
+                      : _takeLeftDiscard(to),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Makes a seat swell and glow while that opponent is moving.
+class _Turn extends StatelessWidget {
+  final bool active;
+  final Widget child;
+
+  const _Turn({super.key, required this.active, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: active ? 1.12 : 1,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutBack,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            if (active)
+              BoxShadow(
+                color: ZyraColors.primary.withValues(alpha: 0.45),
+                blurRadius: 18,
+              ),
+          ],
+        ),
+        child: child,
       ),
     );
   }
@@ -447,38 +649,42 @@ class _OpponentPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      decoration: BoxDecoration(
-        color: ZyraColors.background.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: ZyraColors.hairlineStrong),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: ZyraColors.secondaryContainer,
-            child: Text(
-              initials,
-              style: ZyraTypography.dataMono.copyWith(
-                fontSize: 9,
-                color: ZyraColors.secondaryBright,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: ZyraColors.background.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: ZyraColors.hairlineStrong),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 12,
+              backgroundColor: ZyraColors.secondaryContainer,
+              child: Text(
+                initials,
+                style: ZyraTypography.dataMono.copyWith(
+                  fontSize: 9,
+                  color: ZyraColors.secondaryBright,
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 8),
-          Text(name, style: ZyraTypography.titleMedium.copyWith(fontSize: 12)),
-          const SizedBox(width: 8),
-          Text(
-            meta,
-            style: ZyraTypography.dataMono.copyWith(
-              fontSize: 10,
-              color: ZyraColors.textTertiary,
+            const SizedBox(width: 8),
+            Text(name,
+                style: ZyraTypography.titleMedium.copyWith(fontSize: 12)),
+            const SizedBox(width: 8),
+            Text(
+              meta,
+              style: ZyraTypography.dataMono.copyWith(
+                fontSize: 10,
+                color: ZyraColors.textTertiary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -514,7 +720,7 @@ class _SideDiscardSlot extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           if (tile != null)
-            _TileChip(
+            OkeyTileChip(
               tile: tile!,
               okeyRef: okeyRef,
               selected: highlighted,
@@ -537,121 +743,10 @@ class _SideDiscardSlot extends StatelessWidget {
               child: Icon(
                 Icons.arrow_downward_rounded,
                 size: 16,
-                color: highlighted ? ZyraColors.primary : ZyraColors.textTertiary,
+                color:
+                    highlighted ? ZyraColors.primary : ZyraColors.textTertiary,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RackRow extends StatelessWidget {
-  final List<OkeyTile> tiles;
-  final int offset;
-  final int? selectedIndex;
-  final OkeyTile okeyRef;
-  final Set<int> meldedIds;
-  final ValueChanged<int> onTap;
-
-  const _RackRow({
-    required this.tiles,
-    required this.offset,
-    required this.selectedIndex,
-    required this.okeyRef,
-    required this.meldedIds,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      decoration: BoxDecoration(
-        color: ZyraColors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: ZyraColors.hairline),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          for (var i = 0; i < tiles.length; i++)
-            GestureDetector(
-              onTap: () => onTap(offset + i),
-              child: _TileChip(
-                tile: tiles[i],
-                okeyRef: okeyRef,
-                selected: selectedIndex == offset + i,
-                inMeld: meldedIds.contains(tiles[i].id),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TileChip extends StatelessWidget {
-  final OkeyTile tile;
-  final OkeyTile okeyRef;
-  final bool selected;
-  final bool inMeld;
-  final bool small;
-
-  const _TileChip({
-    required this.tile,
-    required this.okeyRef,
-    this.selected = false,
-    this.inMeld = false,
-    this.small = false,
-  });
-
-  Color get _inkColor => switch (tile.color) {
-        TileColor.red => const Color(0xFFB72B2B),
-        TileColor.blue => const Color(0xFF1E5AA8),
-        TileColor.black => const Color(0xFF1A1614),
-        TileColor.yellow => const Color(0xFFC27A14),
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final isOkey = tile.matchesOkey(okeyRef);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 140),
-      transform: Matrix4.translationValues(0, selected ? -6 : 0, 0),
-      width: small ? 42 : 38,
-      height: small ? 56 : 52,
-      decoration: BoxDecoration(
-        color: ZyraColors.tileIvory,
-        borderRadius: BorderRadius.circular(7),
-        border: Border.all(
-          color: selected
-              ? ZyraColors.primary
-              : (inMeld ? ZyraColors.secondary : const Color(0xFFD6CBB9)),
-          width: selected ? 2.2 : (inMeld ? 1.5 : 1),
-        ),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            tile.isFalseJoker ? '★' : '${tile.number}',
-            style: ZyraTypography.dataMono.copyWith(
-              fontSize: small ? 16 : 15,
-              fontWeight: FontWeight.w700,
-              color: _inkColor,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Container(
-            width: 5,
-            height: 5,
-            decoration: BoxDecoration(
-              color: isOkey ? ZyraColors.primary : _inkColor,
-              shape: BoxShape.circle,
-            ),
-          ),
         ],
       ),
     );

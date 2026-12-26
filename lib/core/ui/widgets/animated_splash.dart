@@ -95,7 +95,7 @@ class _AnimatedSplashOverlayState extends State<AnimatedSplashOverlay>
                         ),
                         const SizedBox(height: 24),
                         Text(
-                          'NOCTURNE',
+                          'STUDY CAFE',
                           style: ZyraTypography.sectionLabel.copyWith(
                             color: ZyraColors.primary,
                             letterSpacing: 3.6,
