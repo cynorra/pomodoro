@@ -158,79 +158,88 @@ class AdService {
     }
   }
 
+  static bool _loadingRewarded = false;
+  static Timer? _rewardedRetry;
+
   static Future<void> _loadRewardedAd() async {
-    if (!_hasRewardedAdUnit) return;
+    if (!_hasRewardedAdUnit || _loadingRewarded || _rewardedAd != null) return;
+    _loadingRewarded = true;
+    _rewardedRetry?.cancel();
     try {
       await RewardedAd.load(
         adUnitId: rewardedAdUnitId,
         request: const AdRequest(),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
+            _loadingRewarded = false;
             _rewardedAd = ad;
-            ad.fullScreenContentCallback = FullScreenContentCallback(
-              onAdDismissedFullScreenContent: (ad) {
-                ad.dispose();
-                _rewardedAd = null;
-                _loadRewardedAd();
-              },
-              onAdFailedToShowFullScreenContent: (ad, error) {
-                ad.dispose();
-                _rewardedAd = null;
-                _loadRewardedAd();
-              },
-            );
           },
           onAdFailedToLoad: (error) {
             GlobalExceptionHandler.log(
               'Rewarded ad load failed: ${error.message}',
             );
-            _rewardedAd = null;
+            _loadingRewarded = false;
+            _retryRewardedLater();
           },
         ),
       );
     } catch (e, stack) {
+      _loadingRewarded = false;
+      _retryRewardedLater();
       GlobalExceptionHandler.logError(e, stack, 'Load rewarded ad failed');
     }
   }
 
+  static void _retryRewardedLater() {
+    _rewardedRetry?.cancel();
+    _rewardedRetry = Timer(const Duration(seconds: 30), _loadRewardedAd);
+  }
+
+  /// Shows the loaded ad and completes only after it is closed. `show()`
+  /// returns as soon as the ad appears, long before the reward is earned.
   static Future<RewardedAdResult> showRewardedAd() async {
     final ad = _rewardedAd;
     if (ad == null) {
-      await _loadRewardedAd();
+      unawaited(_loadRewardedAd());
       return RewardedAdResult.notReady;
     }
+    _rewardedAd = null;
 
-    return await _showAdWithReward(ad);
-  }
+    var rewarded = false;
+    final result = Completer<RewardedAdResult>();
+    void finish(RewardedAd ad, RewardedAdResult value) {
+      ad.dispose();
+      unawaited(_loadRewardedAd());
+      if (!result.isCompleted) result.complete(value);
+    }
 
-  static Future<RewardedAdResult> _showAdWithReward(
-    RewardedAd ad,
-  ) async {
-    bool rewarded = false;
-
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (ad) async {
+        // The reward callback can arrive just after the dismissal.
+        await Future.delayed(const Duration(milliseconds: 300));
+        finish(
+          ad,
+          rewarded
+              ? RewardedAdResult.rewarded
+              : RewardedAdResult.notRewarded,
+        );
+      },
+      onAdFailedToShowFullScreenContent: (ad, error) =>
+          finish(ad, RewardedAdResult.error),
+    );
     try {
-      await ad.show(
-        onUserEarnedReward: (context, reward) {
-          rewarded = true;
-        },
-      );
-
-      await Future.delayed(const Duration(milliseconds: 500));
-      return rewarded
-          ? RewardedAdResult.rewarded
-          : RewardedAdResult.notRewarded;
+      await ad.show(onUserEarnedReward: (_, __) => rewarded = true);
     } catch (e, stack) {
       GlobalExceptionHandler.logError(e, stack, 'Show rewarded ad failed');
-      ad.dispose();
-      _rewardedAd = null;
-      await _loadRewardedAd();
-      return RewardedAdResult.error;
+      finish(ad, RewardedAdResult.error);
     }
+    return result.future;
   }
 
   static bool get isRewardedAdReady => _rewardedAd != null;
 
   static void dispose() {
+    _rewardedRetry?.cancel();
     _rewardedAd?.dispose();
     _rewardedAd = null;
   }
