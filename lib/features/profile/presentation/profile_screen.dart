@@ -40,7 +40,7 @@ class ProfileScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'NOCTURNE',
+              'STUDY CAFE',
               style: ZyraTypography.titleLarge.copyWith(
                 fontSize: 18,
                 letterSpacing: 1.8,
@@ -243,7 +243,7 @@ class ProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'NOCTURNE ATELIER',
+              'STUDY CAFE',
               style: ZyraTypography.dataMono.copyWith(
                 fontSize: 10,
                 color: ZyraColors.textTertiary,

@@ -57,8 +57,10 @@ class OkeyEngine {
         }
       }
     }
-    deck.add(OkeyTile(id: id++, color: TileColor.black, number: 0, isFalseJoker: true));
-    deck.add(OkeyTile(id: id++, color: TileColor.red, number: 0, isFalseJoker: true));
+    deck.add(OkeyTile(
+        id: id++, color: TileColor.black, number: 0, isFalseJoker: true));
+    deck.add(OkeyTile(
+        id: id++, color: TileColor.red, number: 0, isFalseJoker: true));
     deck.shuffle(random);
     return deck;
   }
@@ -67,6 +69,15 @@ class OkeyEngine {
   static OkeyTile okeyForIndicator(OkeyTile indicator) {
     final nextNum = indicator.number == 13 ? 1 : indicator.number + 1;
     return OkeyTile(id: -1, color: indicator.color, number: nextNum);
+  }
+
+  /// The rack after dragging the tile at [from] to position [to]; the tiles in
+  /// between slide over.
+  static List<OkeyTile> moveTile(List<OkeyTile> rack, int from, int to) {
+    final copy = List<OkeyTile>.from(rack);
+    final tile = copy.removeAt(from);
+    copy.insert(to.clamp(0, copy.length), tile);
+    return copy;
   }
 
   /// Sorts a rack into consecutive same-color runs (Seri Diz).
@@ -111,7 +122,8 @@ class OkeyEngine {
     // 1) Find same-color consecutive runs (length >= 3)
     for (final color in TileColor.values) {
       final byNum = <int, List<OkeyTile>>{};
-      for (final t in normal.where((x) => x.color == color && !used.contains(x.id))) {
+      for (final t
+          in normal.where((x) => x.color == color && !used.contains(x.id))) {
         byNum.putIfAbsent(t.number, () => []).add(t);
       }
       var run = <OkeyTile>[];
@@ -142,7 +154,8 @@ class OkeyEngine {
     // 2) Find same-number distinct-color sets (3 or 4 tiles)
     for (var n = 13; n >= 1; n--) {
       final distinctByColor = <TileColor, OkeyTile>{};
-      for (final t in normal.where((x) => x.number == n && !used.contains(x.id))) {
+      for (final t
+          in normal.where((x) => x.number == n && !used.contains(x.id))) {
         distinctByColor.putIfAbsent(t.color, () => t);
       }
       if (distinctByColor.length >= 3) {

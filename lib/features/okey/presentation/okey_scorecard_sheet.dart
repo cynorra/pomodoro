@@ -50,8 +50,20 @@ class _OkeyScorecardSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rows = [
-      ('E', 'Sen', userWon ? 'GALİP' : '12 Taş', userWon ? '+$potCoins' : '-20', userWon),
-      ('S', 'Selin M.', userWon ? '10 Taş Kalan' : 'GALİP', userWon ? '-15' : '+$potCoins', !userWon),
+      (
+        'E',
+        'Sen',
+        userWon ? 'GALİP' : '12 Taş',
+        userWon ? '+$potCoins' : '-20',
+        userWon
+      ),
+      (
+        'S',
+        'Selin M.',
+        userWon ? '10 Taş Kalan' : 'GALİP',
+        userWon ? '-15' : '+$potCoins',
+        !userWon
+      ),
       ('T', 'Tolga K.', '14 Taş · El Açamadı', '-15', false),
       ('A', 'Aylin S.', '14 Taş · El Açamadı', '-10', false),
     ];
@@ -86,8 +98,9 @@ class _OkeyScorecardSheet extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'NOCTURNE KAFE',
-                style: ZyraTypography.headlineMedium.copyWith(letterSpacing: 1.5),
+                'STUDY CAFE',
+                style:
+                    ZyraTypography.headlineMedium.copyWith(letterSpacing: 1.5),
               ),
               const SizedBox(height: 8),
               NocturnePillBadge(
@@ -121,7 +134,8 @@ class _OkeyScorecardSheet extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       '$winnerName Eli Kazandı!',
-                      style: ZyraTypography.headlineMedium.copyWith(fontSize: 21),
+                      style:
+                          ZyraTypography.headlineMedium.copyWith(fontSize: 21),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 6),
@@ -250,7 +264,7 @@ class _OkeyScorecardSheet extends StatelessWidget {
                 onPressed: () {
                   ShareService.shareGeneral(
                     text:
-                        'Nocturne Kafe · Masa 08 (El $handNumber/4): $winnerName $openedScore puanla ($finishingTile) kazandı! ☕',
+                        'Study Cafe · Masa 08 (El $handNumber/4): $winnerName $openedScore puanla ($finishingTile) kazandı! ☕',
                   );
                 },
                 label: 'Hesap Pusulasını Paylaş',

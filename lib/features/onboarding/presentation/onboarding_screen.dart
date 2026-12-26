@@ -166,7 +166,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 children: [
                   Flexible(
                     child: NocturnePillBadge(
-                      label: 'NOCTURNE ATELIER · $stepLabel',
+                      label: 'STUDY CAFE · $stepLabel',
                       dotColor: ZyraColors.primary,
                       backgroundColor: ZyraColors.surface,
                       textColor: ZyraColors.onBackground,
