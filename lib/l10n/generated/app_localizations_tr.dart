@@ -1149,4 +1149,92 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sfxTitle => 'Ses efektleri';
+
+  @override
+  String get cafeTabMenu => 'Menü';
+
+  @override
+  String get cafeTabHall => 'Salon';
+
+  @override
+  String get cafeTabChat => 'Sohbet';
+
+  @override
+  String get cafeTabGame => 'Oyun';
+
+  @override
+  String get cafeDrinks => 'İçecekler';
+
+  @override
+  String get cafeFood => 'Yiyecekler';
+
+  @override
+  String get chatHint => 'Bir mesaj yaz...';
+
+  @override
+  String get chatSend => 'Gönder';
+
+  @override
+  String get chatEmpty => 'Henüz mesaj yok. İlk selamı sen ver.';
+
+  @override
+  String get chatSignIn => 'Sohbete katılmak için giriş yap.';
+
+  @override
+  String get chatClosed => 'Sohbet şu an kapalı.';
+
+  @override
+  String get chatRulesTitle => 'Sohbet kuralları';
+
+  @override
+  String get chatRulesBody =>
+      'Saygılı ol. Küfür, argo, hakaret, taciz, bağlantı ve kişisel bilgi paylaşmak yasak. Mesajların ve adın herkese görünür. Kurala uymayanlar şikayet edilebilir, engellenebilir ve sohbetten çıkarılabilir. Sohbet için en az 13 yaşında olmalısın.';
+
+  @override
+  String get chatAccept => 'Kabul ediyorum';
+
+  @override
+  String get chatTooLong => 'Mesaj çok uzun.';
+
+  @override
+  String get chatNoContact => 'Bağlantı ve iletişim bilgisi paylaşılamaz.';
+
+  @override
+  String get chatProfanity => 'Küfür ve argo gönderilemez.';
+
+  @override
+  String get chatTooFast => 'Yeni mesaj için birkaç saniye bekle.';
+
+  @override
+  String get chatHidden => 'Mesaj gizlendi';
+
+  @override
+  String get chatDelete => 'Mesajı sil';
+
+  @override
+  String get chatReport => 'Mesajı şikayet et';
+
+  @override
+  String get chatBlock => 'Bu kişiyi engelle';
+
+  @override
+  String get chatReported => 'Şikayetin iletildi, teşekkürler.';
+
+  @override
+  String get chatAlreadyReported => 'Bu kişiyi zaten şikayet ettin.';
+
+  @override
+  String get chatBlocked => 'Engellendi. Mesajlarını artık görmeyeceksin.';
+
+  @override
+  String get hallTitle => 'Şu an çalışanlar';
+
+  @override
+  String get hallEmpty =>
+      'Şu an odak durumunu paylaşan kimse yok. Burada görünmek için odak durumunu aç.';
+
+  @override
+  String hallMinutesLeft(int minutes) {
+    return '$minutes dk kaldı';
+  }
 }

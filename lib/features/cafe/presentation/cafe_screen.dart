@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../core/data/models/cafe_item.dart';
 import '../../../core/data/services/audio_service.dart';
 import '../../../core/data/state/user_notifier.dart';
 import '../../../core/ui/zyra_theme.dart';
@@ -10,10 +11,11 @@ import '../../monetization/presentation/native_ad_card.dart';
 import '../../monetization/presentation/rewarded_ad_button.dart';
 import '../../okey/presentation/okey_lobby_tab.dart';
 import '../../social/presentation/send_treat_sheet.dart';
+import '../../chat/presentation/cafe_chat_tab.dart';
+import '../domain/cafe_rules.dart';
 import 'cafe_hall_tab.dart';
 import 'cafe_item_widgets.dart';
 import 'cafe_notifier.dart';
-import 'cafe_whisper_tab.dart';
 
 class VirtualCafeScreen extends ConsumerStatefulWidget {
   const VirtualCafeScreen({super.key});
@@ -24,7 +26,7 @@ class VirtualCafeScreen extends ConsumerStatefulWidget {
 
 class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
   Set<String> _bundledSounds = {};
-  int _activeTab = 0; // 0: Menü, 1: Salon, 2: Fısıltı, 3: Oyun
+  int _activeTab = 0; // 0: menu, 1: hall, 2: chat, 3: games
 
   @override
   void initState() {
@@ -108,22 +110,22 @@ class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
               child: Row(
                 children: [
                   _CafeSegmentTab(
-                    label: 'Menü',
+                    label: l10n.cafeTabMenu,
                     selected: _activeTab == 0,
                     onTap: () => setState(() => _activeTab = 0),
                   ),
                   _CafeSegmentTab(
-                    label: 'Salon',
+                    label: l10n.cafeTabHall,
                     selected: _activeTab == 1,
                     onTap: () => setState(() => _activeTab = 1),
                   ),
                   _CafeSegmentTab(
-                    label: 'Fısıltı',
+                    label: l10n.cafeTabChat,
                     selected: _activeTab == 2,
                     onTap: () => setState(() => _activeTab = 2),
                   ),
                   _CafeSegmentTab(
-                    label: 'Oyun',
+                    label: l10n.cafeTabGame,
                     selected: _activeTab == 3,
                     onTap: () => setState(() => _activeTab = 3),
                   ),
@@ -137,10 +139,13 @@ class _VirtualCafeScreenState extends ConsumerState<VirtualCafeScreen> {
               children: [
                 _MenuTab(),
                 CafeHallTab(
-                  onOpenWhisper: () => setState(() => _activeTab = 2),
+                  onOpenChat: () => setState(() => _activeTab = 2),
                   onOpenGames: () => setState(() => _activeTab = 3),
                 ),
-                const CafeWhisperTab(),
+                if (_activeTab == 2)
+                  const CafeChatTab()
+                else
+                  const SizedBox.shrink(),
                 const OkeyLobbyTab(),
               ],
             ),
@@ -303,21 +308,8 @@ class _MenuTab extends ConsumerWidget {
               ),
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.all(16),
-            sliver: SliverGrid(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.86,
-              ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => CafeItemCard(item: items[index]),
-                childCount: items.length,
-              ),
-            ),
-          ),
+          ..._section(l10n.cafeDrinks, _menuSection(items, food: false)),
+          ..._section(l10n.cafeFood, _menuSection(items, food: true)),
           const SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 20),
@@ -355,6 +347,35 @@ class _MenuTab extends ConsumerWidget {
     );
   }
 }
+
+/// Stored items of one menu section, cheapest first.
+List<CafeItem> _menuSection(List<CafeItem> items, {required bool food}) =>
+    items.where((i) => catalogEntry(i.itemId)?.isFood == food).toList()
+      ..sort((a, b) => a.cost.compareTo(b.cost));
+
+List<Widget> _section(String title, List<CafeItem> items) => [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Text(title, style: ZyraTypography.titleLarge),
+        ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        sliver: SliverGrid(
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 220,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.86,
+          ),
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => CafeItemCard(item: items[index]),
+            childCount: items.length,
+          ),
+        ),
+      ),
+    ];
 
 class _SoundOption extends StatelessWidget {
   final String icon;

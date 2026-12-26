@@ -24,6 +24,7 @@ class RemoteConfigService {
         'show_motivation_messages': true,
         'enable_rewarded_ads': true,
         'show_active_users': false,
+        'cafe_chat_disabled': false,
       });
 
       await _remoteConfig.fetchAndActivate();
@@ -70,6 +71,9 @@ class RemoteConfigService {
   /// Shows how many people are focusing right now on the cafe screen. Off by
   /// default, because a count of 0 would only look bad while the app is new.
   static bool get showActiveUsers => _flag('show_active_users');
+
+  /// Emergency switch that closes the cafe chat without an app update.
+  static bool get cafeChatDisabled => _flag('cafe_chat_disabled');
 
   /// Reads a feature flag; anything that goes wrong (Remote Config not ready,
   /// not set up in tests) counts as "off".

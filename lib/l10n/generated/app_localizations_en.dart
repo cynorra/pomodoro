@@ -1158,4 +1158,93 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sfxTitle => 'Sound effects';
+
+  @override
+  String get cafeTabMenu => 'Menu';
+
+  @override
+  String get cafeTabHall => 'Hall';
+
+  @override
+  String get cafeTabChat => 'Chat';
+
+  @override
+  String get cafeTabGame => 'Games';
+
+  @override
+  String get cafeDrinks => 'Drinks';
+
+  @override
+  String get cafeFood => 'Food';
+
+  @override
+  String get chatHint => 'Write a message...';
+
+  @override
+  String get chatSend => 'Send';
+
+  @override
+  String get chatEmpty => 'No messages yet. Say hello.';
+
+  @override
+  String get chatSignIn => 'Sign in to join the chat.';
+
+  @override
+  String get chatClosed => 'The chat is closed for now.';
+
+  @override
+  String get chatRulesTitle => 'Chat rules';
+
+  @override
+  String get chatRulesBody =>
+      'Be kind. Swearing, insults, harassment, links and personal details are not allowed. Everyone can see your messages and your name. Offenders can be reported, blocked and removed. You must be at least 13 to chat.';
+
+  @override
+  String get chatAccept => 'I agree';
+
+  @override
+  String get chatTooLong => 'That message is too long.';
+
+  @override
+  String get chatNoContact => 'Links and contact details are not allowed.';
+
+  @override
+  String get chatProfanity =>
+      'Please keep it clean: swearing and slang are blocked.';
+
+  @override
+  String get chatTooFast => 'Wait a few seconds before the next message.';
+
+  @override
+  String get chatHidden => 'Message hidden';
+
+  @override
+  String get chatDelete => 'Delete message';
+
+  @override
+  String get chatReport => 'Report message';
+
+  @override
+  String get chatBlock => 'Block this person';
+
+  @override
+  String get chatReported => 'Report sent. Thank you.';
+
+  @override
+  String get chatAlreadyReported => 'You already reported this person.';
+
+  @override
+  String get chatBlocked => 'Blocked. You will not see their messages.';
+
+  @override
+  String get hallTitle => 'Studying now';
+
+  @override
+  String get hallEmpty =>
+      'Nobody is showing their focus session right now. Turn on focus status to appear here.';
+
+  @override
+  String hallMinutesLeft(int minutes) {
+    return '$minutes min left';
+  }
 }
