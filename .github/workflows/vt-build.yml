@@ -1,0 +1,98 @@
+name: Temporary VitaTribe TestFlight upload
+on:
+  push:
+    branches: [vt-build]
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      BUNDLE_ID: com.vitatribe.fitness
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: tools }
+      - uses: actions/checkout@v4
+        with: { repository: cynorra/fitness-streak, ref: ios-build, path: app }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Select Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -n1)
+          sudo xcode-select -s "$XC/Contents/Developer"
+      - name: Generate iOS project
+        working-directory: app
+        env:
+          SUPA_URL: ${{ secrets.VT_SUPABASE_URL }}
+          SUPA_KEY: ${{ secrets.VT_SUPABASE_ANON_KEY }}
+        run: |
+          set -eo pipefail
+          printf 'EXPO_PUBLIC_SUPABASE_URL=%s\nEXPO_PUBLIC_SUPABASE_ANON_KEY=%s\nEXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=497414685156-l1eu4uid2bk1oh5i6mlumi6p2pa6slkm.apps.googleusercontent.com\n' "$SUPA_URL" "$SUPA_KEY" > .env
+          npm ci --no-audit --no-fund
+          npx expo prebuild --platform ios --no-install
+          (cd ios && pod install > pod.log 2>&1 || { tail -n 60 pod.log; exit 1; })
+      - name: Certificate and App Store profile
+        env:
+          CERT_P12: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8_BASE64 }}
+        run: |
+          set -e
+          KC="$RUNNER_TEMP/build.keychain-db"; P="$(uuidgen)"
+          security create-keychain -p "$P" "$KC"
+          security set-keychain-settings -lut 21600 "$KC"
+          security unlock-keychain -p "$P" "$KC"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KC"
+          security set-key-partition-list -S apple-tool:,apple: -k "$P" "$KC" >/dev/null
+          security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+          python3 -m venv "$RUNNER_TEMP/asc"
+          "$RUNNER_TEMP/asc/bin/pip" install -q "pyjwt[crypto]==2.10.1"
+          KEYCHAIN="$KC" "$RUNNER_TEMP/asc/bin/python" tools/profile.py
+      - name: Archive, export, upload
+        working-directory: app
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          API_KEY_P8: ${{ secrets.APPSTORE_API_KEY_P8_BASE64 }}
+        run: |
+          set -eo pipefail
+          ruby -e '
+            require "xcodeproj"
+            project = Xcodeproj::Project.open(Dir["ios/*.xcodeproj"].first)
+            target = project.targets.find { |t| t.product_type == "com.apple.product-type.application" }
+            target.build_configurations.each do |c|
+              c.build_settings.merge!("CODE_SIGN_STYLE" => "Manual", "DEVELOPMENT_TEAM" => ENV["TEAM_ID"],
+                "CODE_SIGN_IDENTITY" => "Apple Distribution", "CODE_SIGN_IDENTITY[sdk=iphoneos*]" => "Apple Distribution",
+                "PROVISIONING_PROFILE_SPECIFIER" => ENV["PROFILE_NAME"])
+            end
+            project.save
+          '
+          W=$(ls -d ios/*.xcworkspace | head -n1); T="-workspace $W"; SCHEME=$(basename "$W" .xcworkspace)
+          mkdir -p build
+          xcodebuild archive $T -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath build/app.xcarchive > build/x.log 2>&1 \
+            || { grep -nE "error:" build/x.log | head -40; tail -n 60 build/x.log; exit 1; }
+          cat > build/ExportOptions.plist <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string></dict>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath build/app.xcarchive -exportPath build/ipa \
+            -exportOptionsPlist build/ExportOptions.plist | tail -n 30
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          echo "$API_KEY_P8" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8"
+          xcrun altool --upload-app -f build/ipa/*.ipa -t ios --apiKey "$API_KEY_ID" --apiIssuer "$API_ISSUER"
+      - name: Cleanup
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/build.keychain-db" || true
+          rm -rf "$HOME/.appstoreconnect/private_keys"
